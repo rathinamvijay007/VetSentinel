@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'DM Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-display: 'Newsreader', Georgia, serif;
+  --color-primary: #302e5e;
+  --color-primary-container: #49458a;
+  --color-secondary: #626287;
+  --color-secondary-container: #e3e4ff;
+  --color-tertiary: #27254f;
+  --color-tertiary-container: #3d3a78;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-app-background: #fcf9f8;
+  --color-surface: #fcf9f8;
+  --color-surface-container: #f0eded;
+  --color-surface-container-low: #f6f3f2;
+  --color-surface-container-high: #eae7e7;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-variant: #e5e2e1;
+  --color-on-surface: #1b1b1b;
+  --color-on-surface-variant: #414844;
+  --color-outline: #717973;
+}
+
+body {
+  font-family: 'DM Sans', system-ui, sans-serif;
+  background-color: #f7f7fb;
+  color: #202036;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+button, input, select, textarea { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 3px solid rgb(52 119 82 / 28%);
+  outline-offset: 2px;
+}
+
+::selection { background: #e3e4ff; color: #302e5e; }
+
+/* Brand palette: indigo is used for navigation and primary actions. */
+[class~="bg-[#012d1d]"], [class~="bg-[#123525]"] { background-color: #302e5e !important; }
+[class~="bg-[#1b4332]"], [class~="bg-[#28523b]"] { background-color: #49458a !important; }
+[class*="hover:bg-[#1b4332]"]:hover, [class*="hover:bg-[#1e4a34]"]:hover { background-color: #403c7d !important; }
+[class~="text-[#012d1d]"], [class~="text-[#123525]"] { color: #302e5e !important; }
+[class~="border-[#28523b]"] { border-color: #5a56a3 !important; }
+[class~="text-emerald-400"], [class~="text-emerald-300"] { color: #c9caff !important; }
+[class~="bg-emerald-800"], [class~="bg-emerald-900"] { background-color: #49458a !important; }
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f0eded;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b8beb9;
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #717973;
+}
+
+/* Custom Map Background Pattern */
+.map-bg {
+  background-color: #e5e2e1;
+  background-image: radial-gradient(#717973 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Active Nav highlight */
+.nav-active {
+  background: #cce6d0;
+  color: #012d1d;
+  font-weight: 700;
+  border-left: 4px solid #012d1d;
+}
+
+.mobile-active {
+  background: #1b4332;
+  color: white;
+}
+
+/* Smooth pulse animation */
+@keyframes softPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.85; transform: scale(1.05); }
+}
+
+.animate-soft-pulse {
+  animation: softPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Editorial motion layer for page transitions and pointer presence. */
+.interactive-workspace {
+  --pointer-x: 50%;
+  --pointer-y: 12%;
+  position: relative;
+  isolation: isolate;
+}
+
+.interactive-workspace::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: radial-gradient(circle 220px at var(--pointer-x) var(--pointer-y), rgb(23 61 43 / 18%), transparent 70%);
+  transition: background 120ms ease-out;
+}
+
+.page-motion-root {
+  position: relative;
+  z-index: 1;
+}
+
+.scroll-reveal {
+  opacity: 0;
+  transform: translateY(24px) scale(0.985);
+  transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms), transform 700ms cubic-bezier(0.22, 1, 0.36, 1) var(--reveal-delay, 0ms);
+}
+
+.scroll-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reveal,
+  .scroll-reveal.is-visible {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .interactive-workspace::before {
+    display: none;
+  }
+}

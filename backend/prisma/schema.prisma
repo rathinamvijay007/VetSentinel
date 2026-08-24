@@ -1,0 +1,371 @@
+// VetHealth Platform Database Schema
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  GOVERNMENT
+  VETERINARIAN
+  FIELD_AGENT
+  FARMER
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum CaseStatus {
+  REPORTED
+  TRIAGE
+  ASSIGNED
+  ACCEPTED
+  EN_ROUTE
+  ON_SITE
+  TREATMENT
+  RESOLVED
+  REJECTED
+  RE_ROUTED
+  CANCELLED
+}
+
+enum AppointmentType {
+  ROUTINE
+  EMERGENCY
+  FOLLOW_UP
+  VACCINATION
+  TREATMENT
+}
+
+enum AppointmentStatus {
+  REQUESTED
+  CONFIRMED
+  COMPLETED
+  CANCELLED
+  MISSED
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  DOCUMENT
+  SYSTEM
+}
+
+enum NotificationType {
+  EMERGENCY
+  APPOINTMENT
+  MESSAGE
+  OUTBREAK
+  SYSTEM
+}
+
+enum OutbreakStatus {
+  SUSPECTED
+  ACTIVE
+  CONTAINED
+  RESOLVED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  name         String
+  role         Role     @default(VETERINARIAN)
+  isActive     Boolean  @default(true)
+  isVerified   Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  veterinarian   Veterinarian?
+  farmer         Farmer?
+  fieldAgent     FieldAgent?
+  messages       Message[]
+  notifications  Notification[]
+  auditLogs      AuditLog[]
+  attachments    Attachment[]
+}
+
+model Veterinarian {
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  registrationNumber String   @unique
+  qualification      String
+  specialization     String
+  experienceYears    Int      @default(0)
+  clinicName         String
+  clinicAddress      String
+  serviceRadiusKm    Float    @default(25.0)
+  latitude           Float    @default(11.0168)
+  longitude          Float    @default(76.9558)
+  availabilityStatus String   @default("AVAILABLE")
+  verificationStatus String   @default("VERIFIED")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  assignedCases   EmergencyCase[]
+  medicalRecords  MedicalRecord[]
+  appointments    Appointment[]
+  availability    Availability[]
+  vaccinations    Vaccination[]
+  conversations   Conversation[]
+}
+
+model Farmer {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name              String
+  phone             String
+  alternatePhone    String?
+  village           String
+  district          String
+  state             String
+  latitude          Float    @default(11.0168)
+  longitude         Float    @default(76.9558)
+  hasSmartphone     Boolean  @default(true)
+  hasInternet       Boolean  @default(true)
+  preferredLanguage String   @default("en")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  livestock      Livestock[]
+  emergencyCases EmergencyCase[]
+  appointments   Appointment[]
+  conversations  Conversation[]
+}
+
+model FieldAgent {
+  id                 String   @id @default(uuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  phone              String
+  village            String
+  district           String
+  latitude           Float    @default(11.0168)
+  longitude          Float    @default(76.9558)
+  availabilityStatus String   @default("ON_DUTY")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  reportedCases EmergencyCase[]
+  conversations Conversation[]
+}
+
+model Livestock {
+  id                String   @id @default(uuid())
+  farmerId          String
+  farmer            Farmer   @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  tagNumber         String   @unique
+  species           String
+  breed             String
+  sex               String   @default("FEMALE")
+  age               String
+  weight            Float?
+  color             String?
+  vaccinationStatus String   @default("UP_TO_DATE")
+  healthStatus      String   @default("HEALTHY")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  emergencyCases EmergencyCase[]
+  medicalRecords MedicalRecord[]
+  appointments   Appointment[]
+  vaccinations   Vaccination[]
+}
+
+model EmergencyCase {
+  id                     String     @id @default(uuid())
+  caseNumber             String     @unique
+  farmerId               String
+  farmer                 Farmer     @relation(fields: [farmerId], references: [id])
+  fieldAgentId           String?
+  fieldAgent             FieldAgent? @relation(fields: [fieldAgentId], references: [id])
+  livestockId            String
+  livestock              Livestock  @relation(fields: [livestockId], references: [id])
+  assignedVeterinarianId String?
+  assignedVeterinarian   Veterinarian? @relation(fields: [assignedVeterinarianId], references: [id])
+
+  priority               Priority   @default(HIGH)
+  status                 CaseStatus @default(ASSIGNED)
+  reportedAt             DateTime   @default(now())
+  acceptedAt             DateTime?
+  resolvedAt             DateTime?
+  description            String
+  latitude               Float
+  longitude              Float
+  distanceKm             Float      @default(6.2)
+  estimatedArrivalMinutes Int       @default(14)
+  aiAssessment           String?
+  aiConfidence           Float?     @default(0.92)
+
+  createdAt              DateTime   @default(now())
+  updatedAt              DateTime   @updatedAt
+
+  symptoms       CaseSymptom[]
+  medicalRecords MedicalRecord[]
+  conversations  Conversation[]
+  attachments    Attachment[]
+}
+
+model CaseSymptom {
+  id          String        @id @default(uuid())
+  caseId      String
+  case        EmergencyCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  symptomName String
+  severity    String        @default("MODERATE")
+}
+
+model MedicalRecord {
+  id             String        @id @default(uuid())
+  livestockId    String
+  livestock      Livestock     @relation(fields: [livestockId], references: [id])
+  veterinarianId String
+  veterinarian   Veterinarian  @relation(fields: [veterinarianId], references: [id])
+  caseId         String?
+  case           EmergencyCase? @relation(fields: [caseId], references: [id])
+  diagnosis      String
+  symptoms       String
+  treatment      String
+  medications    String?
+  dosage         String?
+  notes          String?
+  followUpDate   DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model Appointment {
+  id             String            @id @default(uuid())
+  farmerId       String
+  farmer         Farmer            @relation(fields: [farmerId], references: [id])
+  veterinarianId String
+  veterinarian   Veterinarian      @relation(fields: [veterinarianId], references: [id])
+  livestockId    String?
+  livestock      Livestock?        @relation(fields: [livestockId], references: [id])
+  date           DateTime
+  startTime      String
+  endTime        String
+  type           AppointmentType   @default(ROUTINE)
+  status         AppointmentStatus @default(CONFIRMED)
+  notes          String?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+}
+
+model Conversation {
+  id             String        @id @default(uuid())
+  caseId         String?
+  case           EmergencyCase? @relation(fields: [caseId], references: [id])
+  farmerId       String?
+  farmer         Farmer?       @relation(fields: [farmerId], references: [id])
+  veterinarianId String?
+  veterinarian   Veterinarian? @relation(fields: [veterinarianId], references: [id])
+  fieldAgentId   String?
+  fieldAgent     FieldAgent?   @relation(fields: [fieldAgentId], references: [id])
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  messages Message[]
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id])
+  message        String
+  messageType    MessageType  @default(TEXT)
+  attachmentUrl  String?
+  isRead         Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+}
+
+model Notification {
+  id              String           @id @default(uuid())
+  userId          String
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type            NotificationType @default(EMERGENCY)
+  title           String
+  message         String
+  relatedEntityId String?
+  isRead          Boolean          @default(false)
+  createdAt       DateTime         @default(now())
+}
+
+model Availability {
+  id             String       @id @default(uuid())
+  veterinarianId String
+  veterinarian   Veterinarian @relation(fields: [veterinarianId], references: [id], onDelete: Cascade)
+  dayOfWeek      String
+  startTime      String
+  endTime        String
+  isAvailable    Boolean      @default(true)
+}
+
+model Outbreak {
+  id          String         @id @default(uuid())
+  disease     String
+  district    String
+  latitude    Float
+  longitude   Float
+  radiusKm    Float          @default(15.0)
+  caseCount   Int            @default(1)
+  severity    Priority       @default(HIGH)
+  status      OutbreakStatus @default(SUSPECTED)
+  detectedAt  DateTime       @default(now())
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model Vaccination {
+  id             String       @id @default(uuid())
+  livestockId    String
+  livestock      Livestock    @relation(fields: [livestockId], references: [id], onDelete: Cascade)
+  vaccineName    String
+  dose           String
+  dateGiven      DateTime
+  nextDueDate    DateTime?
+  veterinarianId String?
+  veterinarian   Veterinarian? @relation(fields: [veterinarianId], references: [id])
+  notes          String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Attachment {
+  id          String        @id @default(uuid())
+  caseId      String
+  case        EmergencyCase @relation(fields: [caseId], references: [id], onDelete: Cascade)
+  uploadedById String
+  uploadedBy  User          @relation(fields: [uploadedById], references: [id])
+  fileName    String
+  fileUrl     String
+  fileType    String
+  fileSize    Int
+  createdAt   DateTime      @default(now())
+}
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  action     String
+  entityType String
+  entityId   String?
+  metadata   String?
+  createdAt  DateTime @default(now())
+}
