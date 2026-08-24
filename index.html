@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Government Livestock Health Command Center | SmartLivestock</title>
+    <meta name="description" content="Official Government Livestock Health Disease Surveillance Command Center for outbreak monitoring, containment coordination, and vaccination response.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐄</text></svg>">
+
+    <style>
+        :root {
+            --bg-main: #f4f6f9;
+            --bg-surface: #ffffff;
+            --bg-surface-subtle: #f8fafc;
+            --bg-surface-hover: #f1f5f9;
+            --border-color: #e2e8f0;
+            --border-subtle: #edf2f7;
+            --border-strong: #cbd5e1;
+
+            --sidebar-bg: #0b132b;
+            --sidebar-surface: #111d3d;
+            --sidebar-border: #1c2a4f;
+            --sidebar-text: #94a3b8;
+            --sidebar-text-bright: #f8fafc;
+            --sidebar-active-bg: #1c2c54;
+            --sidebar-active-border: #059669;
+
+            --gov-green: #059669;
+            --gov-green-dark: #047857;
+            --gov-green-light: #10b981;
+            --gov-green-subtle: #ecfdf5;
+            --gov-green-border: #a7f3d0;
+
+            --risk-critical: #dc2626;
+            --risk-critical-subtle: #fef2f2;
+            --risk-critical-border: #fecaca;
+            --risk-critical-text: #991b1b;
+
+            --risk-warning: #ea580c;
+            --risk-warning-subtle: #fff7ed;
+            --risk-warning-border: #fed7aa;
+            --risk-warning-text: #9a3412;
+
+            --risk-attention: #d97706;
+            --risk-attention-subtle: #fefce8;
+            --risk-attention-border: #fef08a;
+            --risk-attention-text: #854d0e;
+
+            --risk-controlled: #16a34a;
+            --risk-controlled-subtle: #f0fdf4;
+            --risk-controlled-border: #bbf7d0;
+            --risk-controlled-text: #166534;
+
+            --info-blue: #0284c7;
+
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            --font-heading: 'Plus Jakarta Sans', var(--font-sans);
+            --font-mono: 'JetBrains Mono', monospace;
+
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-tertiary: #64748b;
+
+            --shadow-xs: 0 1px 2px 0 rgba(15, 23, 42, 0.04);
+            --shadow-sm: 0 1px 3px 0 rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.07);
+            --shadow-modal: 0 20px 25px -5px rgba(15, 23, 42, 0.15);
+
+            --radius-sm: 4px;
+            --radius-md: 6px;
+            --radius-lg: 8px;
+            --radius-xl: 12px;
+            --radius-pill: 9999px;
+
+            --sidebar-width: 260px;
+            --header-height: 70px;
+            --tricolor-stripe-height: 3px;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { height: 100%; font-family: var(--font-sans); font-size: 14px; color: var(--text-primary); background-color: var(--bg-main); -webkit-font-smoothing: antialiased; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: var(--radius-pill); }
+
+        .gov-top-accent {
+            position: fixed; top: 0; left: 0; right: 0; height: var(--tricolor-stripe-height);
+            background: linear-gradient(90deg, #ff9933 0%, #ff9933 33.33%, #ffffff 33.33%, #ffffff 66.66%, #138808 66.66%, #138808 100%);
+            z-index: 1000;
+        }
+
+        .app-layout { display: flex; min-height: 100vh; padding-top: var(--tricolor-stripe-height); }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width); background-color: var(--sidebar-bg); border-right: 1px solid var(--sidebar-border);
+            display: flex; flex-direction: column; position: fixed; top: var(--tricolor-stripe-height); bottom: 0; left: 0;
+            z-index: 100; overflow-y: auto; transition: transform 0.25s ease;
+        }
+        .sidebar-brand { padding: 20px 20px 16px; border-bottom: 1px solid var(--sidebar-border); display: flex; align-items: center; gap: 12px; }
+        .brand-icon-wrapper { width: 42px; height: 42px; background: linear-gradient(135deg, #059669 0%, #047857 100%); border: 1px solid #10b981; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+        .brand-title { font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: var(--sidebar-text-bright); }
+        .brand-subtitle { font-size: 11px; font-weight: 500; color: var(--gov-green-light); text-transform: uppercase; }
+        .sidebar-tag { margin: 12px 20px 6px; padding: 4px 8px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: var(--radius-sm); font-size: 10px; font-weight: 600; color: #94a3b8; display: flex; justify-content: space-between; }
+        .sidebar-nav { flex: 1; padding: 12px; display: flex; flex-direction: column; gap: 3px; }
+        .nav-section-title { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: #64748b; padding: 10px 10px 4px; }
+        .nav-item { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; border-radius: var(--radius-md); color: var(--sidebar-text); text-decoration: none; font-size: 13px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all 0.15s ease; }
+        .nav-item-content { display: flex; align-items: center; gap: 11px; }
+        .nav-item svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 2; fill: none; }
+        .nav-item:hover { background-color: rgba(255, 255, 255, 0.05); color: var(--sidebar-text-bright); }
+        .nav-item.active { background-color: var(--sidebar-active-bg); color: var(--sidebar-text-bright); font-weight: 600; border-color: var(--sidebar-active-border); box-shadow: inset 3px 0 0 0 var(--gov-green-light); }
+        .nav-item.active svg { color: var(--gov-green-light); }
+        .nav-badge { padding: 2px 7px; font-size: 10.5px; font-weight: 700; border-radius: var(--radius-pill); background: rgba(239, 68, 68, 0.2); color: #f87171; }
+        .nav-badge.badge-green { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+        .sidebar-footer { padding: 16px; border-top: 1px solid var(--sidebar-border); background-color: #070d1e; }
+        .system-status-box { display: flex; align-items: center; gap: 10px; padding: 10px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.07); border-radius: var(--radius-md); }
+        .status-pulse-dot { width: 9px; height: 9px; border-radius: 50%; background-color: #10b981; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25); animation: statusPulse 2s infinite; }
+        @keyframes statusPulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.6); } 70% { box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+        .status-title { font-size: 11.5px; font-weight: 600; color: var(--sidebar-text-bright); }
+        .status-meta { font-size: 10px; color: #64748b; font-family: var(--font-mono); }
+
+        /* HEADER */
+        .main-wrapper { flex: 1; margin-left: var(--sidebar-width); display: flex; flex-direction: column; min-width: 0; }
+        .main-header { height: var(--header-height); background-color: var(--bg-surface); border-bottom: 1px solid var(--border-color); padding: 0 28px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: var(--tricolor-stripe-height); z-index: 90; box-shadow: var(--shadow-xs); }
+        .header-title-row { display: flex; align-items: center; gap: 12px; }
+        .header-title { font-family: var(--font-heading); font-size: 17px; font-weight: 700; color: var(--text-primary); }
+        .gov-emblem-badge { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: var(--radius-sm); padding: 2px 7px; font-size: 10.5px; font-weight: 600; color: #334155; }
+        .header-meta-row { display: flex; align-items: center; gap: 16px; font-size: 11.5px; color: var(--text-secondary); margin-top: 3px; }
+        .header-meta-item strong { color: var(--text-primary); }
+        .separator { color: #cbd5e1; }
+        .header-right { display: flex; align-items: center; gap: 14px; }
+        .header-search-wrapper { position: relative; width: 220px; }
+        .header-search-input { width: 100%; height: 36px; padding: 0 12px 0 34px; background-color: var(--bg-surface-subtle); border: 1px solid var(--border-color); border-radius: var(--radius-md); font-size: 12.5px; outline: none; }
+        .header-search-input:focus { border-color: var(--gov-green); background-color: #fff; box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12); }
+        .header-search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-tertiary); }
+        .header-action-btn { width: 36px; height: 36px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background: #fff; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; color: var(--text-secondary); }
+        .notification-badge { position: absolute; top: -4px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background-color: var(--risk-critical); color: white; font-size: 9.5px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+        .officer-profile-chip { display: flex; align-items: center; gap: 10px; padding: 4px 10px 4px 6px; border-radius: var(--radius-lg); background-color: var(--bg-surface-subtle); border: 1px solid var(--border-color); cursor: pointer; }
+        .officer-avatar { width: 30px; height: 30px; border-radius: var(--radius-md); background: #0b132b; color: #38bdf8; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+        .officer-meta { display: flex; flex-direction: column; line-height: 1.2; }
+        .officer-name { font-size: 12px; font-weight: 700; }
+        .officer-role { font-size: 10px; color: var(--gov-green-dark); font-weight: 600; }
+        .live-gateway-badge { display: inline-flex; align-items: center; gap: 6px; padding: 5px 9px; background-color: var(--gov-green-subtle); border: 1px solid var(--gov-green-border); border-radius: var(--radius-sm); font-size: 11px; font-weight: 600; color: var(--gov-green-dark); }
+        .gateway-dot { width: 7px; height: 7px; border-radius: 50%; background-color: var(--gov-green); }
+        .mobile-sidebar-toggle { display: none; width: 36px; height: 36px; border: 1px solid var(--border-color); background: white; border-radius: var(--radius-md); align-items: center; justify-content: center; cursor: pointer; }
+
+        /* CONTENT */
+        .content-container { flex: 1; padding: 24px 28px 40px; display: flex; flex-direction: column; gap: 24px; }
+        .view-section { display: none; flex-direction: column; gap: 24px; }
+        .view-section.active { display: flex; }
+        .page-heading-area { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 16px; border-bottom: 1px solid var(--border-color); padding-bottom: 18px; }
+        .page-heading-info h1 { font-family: var(--font-heading); font-size: 22px; font-weight: 800; color: var(--text-primary); }
+        .page-heading-info p { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+        .page-heading-actions { display: flex; align-items: center; gap: 10px; }
+
+        /* BUTTONS */
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 14px; font-size: 12.5px; font-weight: 600; border-radius: var(--radius-md); border: 1px solid transparent; cursor: pointer; text-decoration: none; white-space: nowrap; transition: all 0.15s ease; }
+        .btn-primary { background-color: var(--gov-green); color: white; border-color: var(--gov-green-dark); }
+        .btn-primary:hover { background-color: var(--gov-green-dark); }
+        .btn-secondary { background-color: var(--bg-surface); color: var(--text-primary); border-color: var(--border-color); }
+        .btn-secondary:hover { background-color: var(--bg-surface-hover); border-color: var(--border-strong); }
+        .btn-sm { height: 30px; padding: 0 10px; font-size: 11.5px; }
+
+        /* KPI CARDS */
+        .kpi-cards-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+        .kpi-card { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 18px 18px 16px; display: flex; flex-direction: column; justify-content: space-between; box-shadow: var(--shadow-xs); position: relative; overflow: hidden; }
+        .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+        .kpi-card.card-critical::before { background-color: var(--risk-critical); }
+        .kpi-card.card-warning::before { background-color: var(--risk-warning); }
+        .kpi-card.card-attention::before { background-color: var(--risk-attention); }
+        .kpi-card.card-success::before { background-color: var(--gov-green); }
+        .kpi-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .kpi-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-tertiary); }
+        .kpi-icon-badge { width: 32px; height: 32px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; background-color: var(--bg-surface-subtle); border: 1px solid var(--border-color); }
+        .kpi-card-body { display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+        .kpi-number { font-family: var(--font-heading); font-size: 32px; font-weight: 800; color: var(--text-primary); line-height: 1; }
+        .kpi-unit { font-size: 13px; font-weight: 600; color: var(--text-tertiary); }
+        .kpi-card-footer { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--text-tertiary); border-top: 1px solid var(--border-subtle); padding-top: 8px; }
+        .kpi-trend { font-weight: 600; border-radius: var(--radius-sm); padding: 1px 5px; }
+        .trend-up { color: var(--risk-critical); background-color: var(--risk-critical-subtle); }
+        .trend-down { color: var(--gov-green); background-color: var(--gov-green-subtle); }
+        .trend-neutral { color: var(--text-secondary); background-color: var(--bg-surface-subtle); }
+
+        /* SECONDARY STATS BAR */
+        .secondary-stats-bar { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 12px 20px; display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; box-shadow: var(--shadow-xs); }
+        .sec-stat-item { display: flex; align-items: center; gap: 12px; padding: 0 16px; border-right: 1px solid var(--border-color); }
+        .sec-stat-item:first-child { padding-left: 0; }
+        .sec-stat-item:last-child { border-right: none; padding-right: 0; }
+        .sec-stat-icon { width: 28px; height: 28px; border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; }
+        .sec-stat-label { font-size: 11px; font-weight: 500; color: var(--text-tertiary); }
+        .sec-stat-value { font-family: var(--font-heading); font-size: 16px; font-weight: 700; }
+
+        /* ACTION REQUIRED */
+        .action-required-container { background: linear-gradient(180deg, #ffffff 0%, #fffbfb 100%); border: 1px solid #fecaca; border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); overflow: hidden; }
+        .action-header-bar { background-color: #fef2f2; border-bottom: 1px solid #fee2e2; padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; }
+        .action-title-group { display: flex; align-items: center; gap: 8px; }
+        .action-title-group h2 { font-family: var(--font-heading); font-size: 13.5px; font-weight: 800; color: #991b1b; text-transform: uppercase; }
+        .urgent-badge-count { background-color: var(--risk-critical); color: white; font-size: 10px; font-weight: 800; padding: 1px 7px; border-radius: var(--radius-pill); }
+        .action-item-row { padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 14px; border-bottom: 1px solid #f1f5f9; }
+        .action-item-row:last-child { border-bottom: none; }
+        .action-item-left { display: flex; align-items: flex-start; gap: 12px; flex: 1; }
+        .action-severity-bullet { width: 10px; height: 10px; border-radius: 50%; margin-top: 4px; flex-shrink: 0; }
+        .action-severity-bullet.critical { background-color: var(--risk-critical); box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.2); }
+        .action-severity-bullet.warning { background-color: var(--risk-warning); box-shadow: 0 0 0 2px rgba(234, 88, 12, 0.2); }
+        .action-severity-bullet.attention { background-color: var(--risk-attention); box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.2); }
+        .action-item-headline { font-size: 12.5px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+        .action-item-desc { font-size: 11.5px; color: var(--text-secondary); margin-top: 2px; }
+
+        /* GRID PANELS */
+        .dashboard-main-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .card-panel { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-xs); display: flex; flex-direction: column; overflow: hidden; }
+        .card-panel-header { padding: 16px 20px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; }
+        .panel-title-group h2, .panel-title-group h3 { font-family: var(--font-heading); font-size: 15px; font-weight: 700; color: var(--text-primary); }
+        .panel-title-group p { font-size: 11.5px; color: var(--text-tertiary); margin-top: 1px; }
+        .card-panel-body { padding: 18px 20px; flex: 1; }
+
+        /* MAP */
+        .map-controls-toolbar { padding: 12px 18px; background-color: var(--bg-surface-subtle); border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .filter-select { height: 32px; padding: 0 10px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background-color: var(--bg-surface); font-size: 12px; font-weight: 500; color: var(--text-primary); outline: none; cursor: pointer; }
+        .map-legend-pills { display: flex; align-items: center; gap: 12px; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+        .legend-pill { display: inline-flex; align-items: center; gap: 5px; }
+        .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+        .legend-dot.red { background-color: var(--risk-critical); }
+        .legend-dot.orange { background-color: var(--risk-warning); }
+        .legend-dot.yellow { background-color: var(--risk-attention); }
+        .legend-dot.green { background-color: var(--gov-green); }
+        .map-viewport { position: relative; width: 100%; min-height: 420px; background: radial-gradient(circle at 50% 50%, #f8fafc 0%, #edf2f7 100%); overflow: hidden; border-bottom: 1px solid var(--border-color); }
+        .map-svg-canvas { width: 100%; height: 100%; min-height: 420px; display: block; }
+        .district-polygon { fill: #e2e8f0; stroke: #cbd5e1; stroke-width: 1.5; transition: fill 0.2s ease; }
+        .district-polygon:hover { fill: #cbd5e1; cursor: pointer; }
+        .district-label { font-size: 11px; font-weight: 700; fill: #475569; pointer-events: none; }
+        .map-marker-pin { position: absolute; transform: translate(-50%, -50%); cursor: pointer; z-index: 10; transition: transform 0.15s ease; }
+        .map-marker-pin:hover { transform: translate(-50%, -50%) scale(1.25); z-index: 25; }
+        .marker-pulse-ring { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 28px; height: 28px; border-radius: 50%; pointer-events: none; animation: markerPulse 2s infinite; }
+        .marker-core { position: relative; width: 14px; height: 14px; border-radius: 50%; border: 2px solid #ffffff; box-shadow: 0 2px 5px rgba(0,0,0,0.3); }
+        .map-marker-pin.high-risk .marker-core { background-color: var(--risk-critical); }
+        .map-marker-pin.high-risk .marker-pulse-ring { border: 2px solid rgba(220, 38, 38, 0.6); }
+        .map-marker-pin.medium-risk .marker-core { background-color: var(--risk-warning); }
+        .map-marker-pin.medium-risk .marker-pulse-ring { border: 2px solid rgba(234, 88, 12, 0.6); }
+        .map-marker-pin.suspected-risk .marker-core { background-color: var(--risk-attention); }
+        .map-marker-pin.suspected-risk .marker-pulse-ring { border: 2px solid rgba(217, 119, 6, 0.6); }
+        .map-marker-pin.controlled-risk .marker-core { background-color: var(--gov-green); }
+        .map-marker-pin.controlled-risk .marker-pulse-ring { border: 2px solid rgba(5, 150, 105, 0.6); }
+        @keyframes markerPulse { 0% { transform: translate(-50%, -50%) scale(0.6); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.6); opacity: 0; } }
+
+        .map-popup-card { position: absolute; width: 290px; background-color: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); z-index: 50; padding: 14px; display: none; flex-direction: column; gap: 10px; }
+        .map-popup-card.active { display: flex; }
+        .popup-header { display: flex; align-items: flex-start; justify-content: space-between; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px; }
+        .popup-disease-title { font-family: var(--font-heading); font-size: 13.5px; font-weight: 700; }
+        .popup-district-sub { font-size: 11px; color: var(--text-secondary); }
+        .popup-close-btn { background: none; border: none; cursor: pointer; color: var(--text-tertiary); font-size: 14px; }
+        .popup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .popup-grid-item { background-color: var(--bg-surface-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 6px 8px; }
+        .popup-item-label { font-size: 10px; font-weight: 600; color: var(--text-tertiary); text-transform: uppercase; }
+        .popup-item-val { font-family: var(--font-heading); font-size: 13px; font-weight: 700; color: var(--text-primary); }
+
+        /* DATA TABLE */
+        .data-table-wrapper { width: 100%; overflow-x: auto; }
+        .gov-data-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        .gov-data-table th { background-color: var(--bg-surface-subtle); color: var(--text-tertiary); font-size: 11px; font-weight: 700; text-transform: uppercase; padding: 10px 14px; border-bottom: 1px solid var(--border-color); text-align: left; }
+        .gov-data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border-subtle); vertical-align: middle; }
+        .gov-data-table tbody tr:hover { background-color: #f8fafc; cursor: pointer; }
+        .outbreak-id-badge { font-family: var(--font-mono); font-size: 11.5px; font-weight: 600; color: #0369a1; background-color: #f0f9ff; border: 1px solid #bae6fd; padding: 2px 6px; border-radius: var(--radius-sm); }
+        .disease-cell { font-weight: 600; }
+
+        /* BADGES */
+        .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--radius-pill); font-size: 10.5px; font-weight: 700; text-transform: uppercase; white-space: nowrap; }
+        .badge.badge-critical { background-color: var(--risk-critical-subtle); color: var(--risk-critical-text); border: 1px solid var(--risk-critical-border); }
+        .badge.badge-warning { background-color: var(--risk-warning-subtle); color: var(--risk-warning-text); border: 1px solid var(--risk-warning-border); }
+        .badge.badge-attention { background-color: var(--risk-attention-subtle); color: var(--risk-attention-text); border: 1px solid var(--risk-attention-border); }
+        .badge.badge-controlled { background-color: var(--risk-controlled-subtle); color: var(--risk-controlled-text); border: 1px solid var(--risk-controlled-border); }
+        .badge.badge-active { background-color: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+        .badge.badge-monitoring { background-color: #f0f9ff; color: #0369a1; border: 1px solid #bae6fd; }
+
+        /* CHART */
+        .chart-viewport-wrapper { position: relative; width: 100%; height: 200px; }
+        .chart-svg-container { width: 100%; height: 100%; }
+        .chart-legend-row { display: flex; align-items: center; justify-content: flex-end; gap: 16px; margin-bottom: 12px; font-size: 11px; font-weight: 600; color: var(--text-secondary); }
+        .chart-legend-item { display: inline-flex; align-items: center; gap: 6px; }
+        .chart-legend-line { width: 14px; height: 3px; border-radius: 2px; }
+        .chart-legend-line.confirmed { background-color: #0284c7; }
+        .chart-legend-line.suspected { background-color: #f59e0b; }
+        .chart-legend-line.highrisk { background-color: #dc2626; }
+
+        /* PROGRESS & ALERTS */
+        .response-status-list { display: flex; flex-direction: column; gap: 14px; }
+        .status-progress-item { display: flex; flex-direction: column; gap: 5px; }
+        .status-progress-labels { display: flex; justify-content: space-between; font-size: 12px; }
+        .status-progress-name { font-weight: 600; }
+        .status-progress-pct { font-family: var(--font-heading); font-weight: 800; }
+        .gov-progress-track { width: 100%; height: 7px; background-color: var(--bg-surface-hover); border-radius: var(--radius-pill); overflow: hidden; }
+        .gov-progress-fill { height: 100%; border-radius: var(--radius-pill); background-color: var(--gov-green); transition: width 0.6s ease; }
+        .status-sub-note { font-size: 10.5px; color: var(--text-tertiary); }
+
+        .recent-alerts-feed { display: flex; flex-direction: column; gap: 10px; }
+        .alert-feed-card { padding: 12px 14px; border-radius: var(--radius-md); border: 1px solid var(--border-color); background-color: #fff; display: flex; flex-direction: column; gap: 4px; }
+        .alert-feed-card.critical { border-left: 4px solid var(--risk-critical); background-color: #fffbfb; }
+        .alert-feed-card.warning { border-left: 4px solid var(--risk-warning); background-color: #fffdfa; }
+        .alert-feed-card.resource { border-left: 4px solid var(--risk-attention); background-color: #fffefb; }
+        .alert-feed-card.information { border-left: 4px solid var(--info-blue); background-color: #f8fbfe; }
+        .alert-title { font-size: 12px; font-weight: 700; }
+        .alert-snippet { font-size: 11.5px; color: var(--text-secondary); line-height: 1.35; }
+
+        /* QUICK ACTIONS */
+        .btn-quick { display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border-radius: var(--radius-md); background-color: var(--bg-surface-subtle); border: 1px solid var(--border-color); color: var(--text-primary); font-size: 12px; font-weight: 600; cursor: pointer; }
+        .btn-quick:hover { background-color: var(--gov-green-subtle); color: var(--gov-green-dark); border-color: var(--gov-green-border); }
+        .btn-quick svg { width: 14px; height: 14px; color: var(--gov-green); stroke: currentColor; fill: none; stroke-width: 2; }
+
+        /* BOTTOM STATUS */
+        .bottom-system-status-bar { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 12px 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 11.5px; color: var(--text-secondary); }
+        .bottom-status-left { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--text-primary); }
+        .bottom-status-right { display: flex; align-items: center; gap: 18px; font-family: var(--font-mono); font-size: 11px; }
+
+        /* MODALS */
+        .modal-overlay { position: fixed; inset: 0; background-color: rgba(11, 19, 43, 0.6); backdrop-filter: blur(3px); z-index: 1000; display: none; align-items: center; justify-content: center; padding: 20px; }
+        .modal-overlay.active { display: flex; }
+        .modal-dialog { background-color: var(--bg-surface); border: 1px solid var(--border-color); border-radius: var(--radius-xl); box-shadow: var(--shadow-modal); width: 100%; max-width: 650px; max-height: 90vh; display: flex; flex-direction: column; overflow: hidden; }
+        .modal-header { padding: 16px 22px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between; background-color: var(--bg-surface-subtle); }
+        .modal-title { font-family: var(--font-heading); font-size: 16px; font-weight: 700; }
+        .modal-close-btn { width: 28px; height: 28px; border: none; background: transparent; cursor: pointer; font-size: 14px; color: var(--text-tertiary); }
+        .modal-body { padding: 22px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; }
+        .modal-footer { padding: 14px 22px; border-top: 1px solid var(--border-color); display: flex; justify-content: flex-end; gap: 10px; background-color: var(--bg-surface-subtle); }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-label { font-size: 12px; font-weight: 600; color: var(--text-primary); }
+        .form-input, .form-textarea, .form-select { width: 100%; padding: 8px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-md); font-family: var(--font-sans); font-size: 13px; outline: none; }
+        .form-input:focus, .form-textarea:focus, .form-select:focus { border-color: var(--gov-green); box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.12); }
+
+        .notification-drawer { position: absolute; top: calc(100% + 8px); right: 0; width: 360px; background: #fff; border: 1px solid var(--border-color); border-radius: var(--radius-lg); box-shadow: var(--shadow-modal); z-index: 120; display: none; flex-direction: column; overflow: hidden; }
+        .notification-drawer.active { display: flex; }
+
+        .toast-container { position: fixed; bottom: 24px; right: 24px; display: flex; flex-direction: column; gap: 8px; z-index: 2000; }
+        .toast { background-color: var(--sidebar-bg); color: white; padding: 12px 18px; border-radius: var(--radius-md); font-size: 12.5px; display: flex; align-items: center; gap: 10px; border-left: 4px solid var(--gov-green); box-shadow: var(--shadow-modal); }
+
+        @media (max-width: 1200px) {
+            .kpi-cards-grid { grid-template-columns: repeat(2, 1fr); }
+            .dashboard-main-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 900px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.mobile-open { transform: translateX(0); }
+            .main-wrapper { margin-left: 0; }
+            .mobile-sidebar-toggle { display: flex; }
+            .secondary-stats-bar { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+            .sec-stat-item { border-right: none; padding: 0; }
+        }
+        @media (max-width: 640px) {
+            .content-container { padding: 16px; }
+            .kpi-cards-grid { grid-template-columns: 1fr; }
+            .secondary-stats-bar { grid-template-columns: 1fr; }
+            .main-header { padding: 0 16px; }
+            .header-meta-row { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="gov-top-accent"></div>
+
+    <div class="app-layout">
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebarElement">
+            <div class="sidebar-brand">
+                <div class="brand-icon-wrapper" aria-hidden="true">🐄</div>
+                <div class="brand-info">
+                    <div class="brand-title">Livestock Health</div>
+                    <div class="brand-subtitle">Government Command Center</div>
+                </div>
+            </div>
+
+            <div class="sidebar-tag">
+                <span>NADSN NODE 04</span>
+                <span style="color:#38bdf8; font-weight:700;">TAMIL NADU</span>
+            </div>
+
+            <nav class="sidebar-nav" aria-label="Main Navigation">
+                <div class="nav-section-title">Surveillance & Response</div>
+                
+                <a href="#dashboard" class="nav-item active" data-view="dashboard" id="nav-dashboard">
+                    <div class="nav-item-content">
+                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
+                        <span>Dashboard</span>
+                    </div>
+                </a>
+
+                <a href="#disease-map" class="nav-item" data-view="disease-map" id="nav-disease-map">
+                    <div class="nav-item-content">
+                        <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
+                        <span>Disease Map</span>
+                    </div>
+                    <span class="nav-badge">8 Sites</span>
+                </a>
+
+                <a href="#outbreaks" class="nav-item" data-view="outbreaks" id="nav-outbreaks">
+                    <div class="nav-item-content">
+                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                        <span>Outbreaks</span>
+                    </div>
+                    <span class="nav-badge">12 Active</span>
+                </a>
+
+                <a href="#containment" class="nav-item" data-view="containment" id="nav-containment">
+                    <div class="nav-item-content">
+                        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                        <span>Containment</span>
+                    </div>
+                </a>
+
+                <a href="#vaccination" class="nav-item" data-view="vaccination" id="nav-vaccination">
+                    <div class="nav-item-content">
+                        <svg viewBox="0 0 24 24"><path d="m18 2 4 4-2 2-4-4 2-2Z"></path><path d="m14 6-9.5 9.5a2.12 2.12 0 1 0 3 3L17 9"></path><path d="m2 22 5-5"></path></svg>
+                        <span>Vaccination</span>
+                    </div>
+                    <span class="nav-badge badge-green">74%</span>
+                </a>
+
+                <a href="#resources" class="nav-item" data-view="resources" id="nav-resources">
+                    <div class="nav-item-content">
+                        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                        <span>Resources</span>
+                    </div>
+                </a>
+
+                <div class="nav-section-title" style="margin-top:10px;">Executive & Governance</div>
+
+                <a href="#reports" class="nav-item" data-view="reports" id="nav-reports">
+                    <div class="nav-item-content">
+                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        <span>Reports</span>
+                    </div>
+                </a>
+
+                <a href="#alerts" class="nav-item" data-view="alerts" id="nav-alerts">
+                    <div class="nav-item-content">
+                        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                        <span>Alerts</span>
+                    </div>
+                    <span class="nav-badge" id="sidebarAlertBadge">4</span>
+                </a>
+
+                <a href="#data-sync" class="nav-item" data-view="data-sync" id="nav-data-sync">
+                    <div class="nav-item-content">
+                        <svg viewBox="0 0 24 24"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path></svg>
+                        <span>Data Sync</span>
+                    </div>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="system-status-box">
+                    <div class="status-pulse-dot" aria-hidden="true"></div>
+                    <div class="status-details">
+                        <div class="status-title">All systems operational</div>
+                        <div class="status-meta">NIC Cloud Node 04 • 24ms</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN WRAPPER -->
+        <div class="main-wrapper">
+            <!-- MAIN HEADER -->
+            <header class="main-header">
+                <div class="header-left">
+                    <div class="header-title-row">
+                        <button class="mobile-sidebar-toggle" id="mobileSidebarToggle" aria-label="Toggle Sidebar">
+                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                        </button>
+                        <h1 class="header-title">Government Livestock Health Command Center</h1>
+                        <span class="gov-emblem-badge">🇮🇳 DAHD / GOI</span>
+                    </div>
+                    <div class="header-meta-row">
+                        <span class="header-meta-item">District: <strong id="headerCurrentDistrict">Coimbatore</strong></span>
+                        <span class="separator">|</span>
+                        <span class="header-meta-item">State: <strong>Tamil Nadu</strong></span>
+                        <span class="separator">|</span>
+                        <span class="header-meta-item">Last Updated: <strong id="headerLiveTimestamp">24 Aug 2026, 12:42 PM</strong></span>
+                    </div>
+                </div>
+
+                <div class="header-right">
+                    <div class="header-search-wrapper">
+                        <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                        <input type="text" class="header-search-input" id="headerSearchInput" placeholder="Search disease, district, ID..." aria-label="Search outbreaks">
+                    </div>
+
+                    <select id="headerDistrictSelect" class="filter-select" aria-label="Select Focus District" style="height:36px;">
+                        <option value="ALL">All Tamil Nadu Districts</option>
+                        <option value="Coimbatore" selected>Coimbatore (HQ)</option>
+                        <option value="Erode">Erode</option>
+                        <option value="Salem">Salem</option>
+                        <option value="Tiruppur">Tiruppur</option>
+                        <option value="Madurai">Madurai</option>
+                        <option value="Palakkad">Palakkad (Border)</option>
+                    </select>
+
+                    <div style="position:relative;">
+                        <button class="header-action-btn" id="headerNotificationBtn" aria-label="Notifications">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                            <span class="notification-badge" id="notificationCountBadge">4</span>
+                        </button>
+
+                        <div class="notification-drawer" id="notificationDrawer">
+                            <div style="padding:12px 16px; background:#f8fafc; border-bottom:1px solid #e2e8f0; display:flex; justify-content:space-between; align-items:center;">
+                                <h4 style="font-size:13px; font-weight:700;">Surveillance Alerts (4 New)</h4>
+                                <button class="btn btn-secondary btn-sm" id="drawerMarkAllReadBtn" style="height:24px; font-size:10px; padding:0 6px;">Mark Read</button>
+                            </div>
+                            <div style="max-height:300px; overflow-y:auto;">
+                                <div style="padding:12px; border-bottom:1px solid #e2e8f0; background:#fef2f2;">
+                                    <div style="font-size:10.5px; font-weight:700; color:#dc2626;">CRITICAL ALERT • 12m ago</div>
+                                    <div style="font-size:12px; font-weight:600; margin-top:2px;">New LSD cluster detected in Coimbatore (Pollachi)</div>
+                                </div>
+                                <div style="padding:12px; border-bottom:1px solid #e2e8f0; background:#fff7ed;">
+                                    <div style="font-size:10.5px; font-weight:700; color:#ea580c;">BORDER WARNING • 45m ago</div>
+                                    <div style="font-size:12px; font-weight:600; margin-top:2px;">FMD cases increased in Palakkad Border Corridor</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="officer-profile-chip">
+                        <div class="officer-avatar">SR</div>
+                        <div class="officer-meta">
+                            <span class="officer-name">Dr. S. Ramanathan, IAS</span>
+                            <span class="officer-role">Surveillance Commissioner</span>
+                        </div>
+                    </div>
+
+                    <div class="live-gateway-badge">
+                        <span class="gateway-dot"></span>
+                        <span>Gateway Online</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- MAIN CONTENT CONTAINER -->
+            <main class="content-container">
+
+                <!-- VIEW 1: DASHBOARD -->
+                <section class="view-section active" id="view-dashboard">
+                    <div class="page-heading-area">
+                        <div class="page-heading-info">
+                            <h1>Government Disease Surveillance Overview</h1>
+                            <p>Monitor livestock health, disease outbreaks and government response activities.</p>
+                        </div>
+                        <div class="page-heading-actions">
+                            <button class="btn btn-secondary btn-sm" onclick="App.openGenerateReportModal()">Export Bulletin</button>
+                            <button class="btn btn-primary btn-sm" onclick="App.openAdvisoryModal()">Issue Advisory</button>
+                        </div>
+                    </div>
+
+                    <!-- 4 LARGE KPI CARDS -->
+                    <div class="kpi-cards-grid">
+                        <div class="kpi-card card-critical">
+                            <div class="kpi-card-header">
+                                <span class="kpi-title">ACTIVE OUTBREAKS</span>
+                                <div class="kpi-icon-badge" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
+                                </div>
+                            </div>
+                            <div class="kpi-card-body">
+                                <span class="kpi-number">12</span>
+                                <span class="kpi-unit">clusters</span>
+                            </div>
+                            <div class="kpi-card-footer">
+                                <span>3 in containment phase</span>
+                                <span class="kpi-trend trend-up">▲ +2 this week</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-warning">
+                            <div class="kpi-card-header">
+                                <span class="kpi-title">HIGH-RISK DISTRICTS</span>
+                                <div class="kpi-icon-badge" style="background:#fff7ed; color:#ea580c; border-color:#fed7aa;">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
+                                </div>
+                            </div>
+                            <div class="kpi-card-body">
+                                <span class="kpi-number">5</span>
+                                <span class="kpi-unit">districts</span>
+                            </div>
+                            <div class="kpi-card-footer">
+                                <span>CBE, ERD, SLM, TPR, MDU</span>
+                                <span class="kpi-trend trend-neutral">Level 3/4 Alert</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-attention">
+                            <div class="kpi-card-header">
+                                <span class="kpi-title">ANIMALS AFFECTED</span>
+                                <div class="kpi-icon-badge" style="background:#fefce8; color:#d97706; border-color:#fef08a;">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>
+                                </div>
+                            </div>
+                            <div class="kpi-card-body">
+                                <span class="kpi-number">2,431</span>
+                                <span class="kpi-unit">heads</span>
+                            </div>
+                            <div class="kpi-card-footer">
+                                <span>Cattle: 1,820 | Buffalo: 410</span>
+                                <span class="kpi-trend trend-up">▲ +184 in 48h</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card card-success">
+                            <div class="kpi-card-header">
+                                <span class="kpi-title">VACCINATION COVERAGE</span>
+                                <div class="kpi-icon-badge" style="background:#ecfdf5; color:#059669; border-color:#a7f3d0;">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><path d="m18 2 4 4-2 2-4-4 2-2Z"></path><path d="m14 6-9.5 9.5a2.12 2.12 0 1 0 3 3L17 9"></path></svg>
+                                </div>
+                            </div>
+                            <div class="kpi-card-body">
+                                <span class="kpi-number">74%</span>
+                                <span class="kpi-unit">ring coverage</span>
+                            </div>
+                            <div class="kpi-card-footer">
+                                <span>Target: 85% by Q3</span>
+                                <span class="kpi-trend trend-down">▲ +6.8% this mo.</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SECONDARY STATISTICS -->
+                    <div class="secondary-stats-bar">
+                        <div class="sec-stat-item">
+                            <div class="sec-stat-icon" style="background:#fee2e2; color:#dc2626;">🔴</div>
+                            <div class="sec-stat-content">
+                                <span class="sec-stat-label">Confirmed Cases</span>
+                                <span class="sec-stat-value" style="color:var(--risk-critical);">128</span>
+                            </div>
+                        </div>
+                        <div class="sec-stat-item">
+                            <div class="sec-stat-icon" style="background:#fef3c7; color:#d97706;">🟡</div>
+                            <div class="sec-stat-content">
+                                <span class="sec-stat-label">Suspected Cases</span>
+                                <span class="sec-stat-value" style="color:var(--risk-attention);">47</span>
+                            </div>
+                        </div>
+                        <div class="sec-stat-item">
+                            <div class="sec-stat-icon" style="background:#e0f2fe; color:#0284c7;">💉</div>
+                            <div class="sec-stat-content">
+                                <span class="sec-stat-label">Vaccines Required</span>
+                                <span class="sec-stat-value" id="secStatVaccinesRequired" style="color:#0284c7;">450 doses</span>
+                            </div>
+                        </div>
+                        <div class="sec-stat-item">
+                            <div class="sec-stat-icon" style="background:#f1f5f9; color:#475569;">📋</div>
+                            <div class="sec-stat-content">
+                                <span class="sec-stat-label">Pending Actions</span>
+                                <span class="sec-stat-value" id="secStatPendingActions">13</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACTION REQUIRED -->
+                    <div class="action-required-container">
+                        <div class="action-header-bar">
+                            <div class="action-title-group">
+                                <h2>ACTION REQUIRED</h2>
+                                <span class="urgent-badge-count">4 Urgent</span>
+                            </div>
+                            <span style="font-size:11px; font-weight:600; color:#7f1d1d;">State Command Escalation Active</span>
+                        </div>
+                        <div class="action-items-list" id="actionRequiredItemsContainer"></div>
+                    </div>
+
+                    <!-- MAP & RESPONSE STATUS -->
+                    <div class="dashboard-main-grid">
+                        <div class="card-panel">
+                            <div class="card-panel-header">
+                                <div class="panel-title-group">
+                                    <h2>Live Disease Surveillance</h2>
+                                    <p>Geographic distribution of verified livestock disease cases</p>
+                                </div>
+                                <button class="btn btn-secondary btn-sm" onclick="App.switchView('disease-map')">Expand Map ↗</button>
+                            </div>
+                            <div class="card-panel-body" style="padding:0;">
+                                <div id="dashboardDiseaseMap"></div>
+                            </div>
+                        </div>
+
+                        <div style="display:flex; flex-direction:column; gap:20px;">
+                            <div class="card-panel">
+                                <div class="card-panel-header">
+                                    <div class="panel-title-group">
+                                        <h3>Government Response Status</h3>
+                                        <p>Field deployment & containment benchmarks</p>
+                                    </div>
+                                </div>
+                                <div class="card-panel-body">
+                                    <div class="response-status-list" id="govResponseProgressContainer"></div>
+                                </div>
+                            </div>
+
+                            <div class="card-panel">
+                                <div class="card-panel-header">
+                                    <div class="panel-title-group">
+                                        <h3>Recent Government Alerts</h3>
+                                        <p>Emergency notices from surveillance cell</p>
+                                    </div>
+                                </div>
+                                <div class="card-panel-body" style="padding:14px 18px;">
+                                    <div class="recent-alerts-feed" id="recentAlertsFeedContainer"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- DISEASE TREND & QUICK ACTIONS -->
+                    <div class="dashboard-main-grid">
+                        <div class="card-panel">
+                            <div class="card-panel-header">
+                                <div class="panel-title-group">
+                                    <h2>Disease Trend</h2>
+                                    <p>Livestock disease cases reported over the last 7 days</p>
+                                </div>
+                                <span class="badge badge-monitoring">RT-PCR Verified</span>
+                            </div>
+                            <div class="card-panel-body">
+                                <div id="diseaseTrendChartContainer"></div>
+                            </div>
+                        </div>
+
+                        <div class="card-panel">
+                            <div class="card-panel-header">
+                                <div class="panel-title-group">
+                                    <h3>Quick Actions</h3>
+                                    <p>Standard Command Shortcuts</p>
+                                </div>
+                            </div>
+                            <div class="card-panel-body" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:18px;">
+                                <button class="btn-quick" data-quick-action="view-map"><svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon></svg>View Disease Map</button>
+                                <button class="btn-quick" data-quick-action="manage-outbreaks"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>Manage Outbreaks</button>
+                                <button class="btn-quick" data-quick-action="plan-vaccination"><svg viewBox="0 0 24 24"><path d="m18 2 4 4-2 2-4-4 2-2Z"></path><path d="m14 6-9.5 9.5a2.12 2.12 0 1 0 3 3L17 9"></path></svg>Plan Vaccination</button>
+                                <button class="btn-quick" data-quick-action="manage-resources"><svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>Manage Resources</button>
+                                <button class="btn-quick" data-quick-action="create-advisory"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>Create Advisory</button>
+                                <button class="btn-quick" data-quick-action="generate-report"><svg viewBox="0 0 24 24"><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>Generate Report</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACTIVE OUTBREAKS TABLE -->
+                    <div class="card-panel">
+                        <div class="card-panel-header">
+                            <div class="panel-title-group">
+                                <h2>Active Outbreaks</h2>
+                                <p>Verified disease clusters requiring executive monitoring</p>
+                            </div>
+                            <div style="display:flex; gap:10px;">
+                                <input type="text" id="outbreakTableSearchInput" class="filter-select" placeholder="Filter outbreaks..." style="height:32px; width:180px;">
+                                <button class="btn btn-secondary btn-sm" onclick="App.switchView('outbreaks')">View All Outbreaks →</button>
+                            </div>
+                        </div>
+                        <div class="card-panel-body" style="padding:0;">
+                            <div class="data-table-wrapper">
+                                <table class="gov-data-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Outbreak ID</th>
+                                            <th>Disease</th>
+                                            <th>State</th>
+                                            <th>District / Block</th>
+                                            <th>Cases</th>
+                                            <th>Animals Affected</th>
+                                            <th>Risk</th>
+                                            <th>Status</th>
+                                            <th>Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="activeOutbreaksTableBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOTTOM STATUS -->
+                    <footer class="bottom-system-status-bar">
+                        <div class="bottom-status-left">
+                            <span>🏛️ Government Livestock Disease Surveillance System</span>
+                            <span class="badge badge-controlled" style="font-size:10px;">Operational</span>
+                        </div>
+                        <div class="bottom-status-right">
+                            <span>Last synchronized: <strong>24 Aug 2026, 12:42 PM</strong></span>
+                            <span>Node: <strong>TN-NIC-SRV-04</strong></span>
+                            <span>Surveillance Hotline: <strong>1800-425-5867</strong></span>
+                        </div>
+                    </footer>
+                </section>
+
+                <!-- VIEW 2: DISEASE MAP -->
+                <section class="view-section" id="view-disease-map">
+                    <div class="page-heading-area">
+                        <div class="page-heading-info">
+                            <h1>Geographic GIS Disease Surveillance Suite</h1>
+                            <p>Full-screen interactive spatial epidemiology map with containment rings and risk zoning.</p>
+                        </div>
+                        <button class="btn btn-secondary btn-sm" onclick="App.switchView('dashboard')">← Return to Dashboard</button>
+                    </div>
+                    <div class="card-panel">
+                        <div class="card-panel-body" style="padding:0;">
+                            <div id="fullGisMapContainer" style="min-height:550px;"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: OUTBREAKS -->
+                <section class="view-section" id="view-outbreaks">
+                    <div class="page-heading-area">
+                        <div class="page-heading-info">
+                            <h1>Outbreak Management Registry</h1>
+                            <p>Comprehensive register of active, contained, and resolved livestock epidemiological events.</p>
+                        </div>
+                    </div>
+                    <div id="fullOutbreaksListContainer"></div>
+                </section>
+
+                <!-- VIEW 4: CONTAINMENT -->
+                <section class="view-section" id="view-containment">
+                    <div class="page-heading-area">
+                        <div class="page-heading-info">
+                            <h1>Containment & Bio-Security Zones</h1>
+                            <p>Monitor 1km infected zones, 5km surveillance rings, and checkpost barricades.</p>
+                        </div>
+                    </div>
+                    <div id="containmentZonesListContainer"></div>
+                </section>
+
+                <!-- VIEW 5: VACCINATION -->
+                <section class="view-section" id="view-vaccination">
+                    <div class="page-heading-area">
+                        <div class="page-heading-info">
+                            <h1>Ring Vaccination Campaigns & Cold-Chain Logistics</h1>
+                            <p>Track field inoculation drives, cold storage telemetry (2°C - 8°C), and target milestones.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="App.openVaccineRequisitionModal()">+ Requisition Batch</button>
+                    </div>
+                    <div id="vaccinationProgramsContainer"></div>
+                </section>
+
+                <!-- VIEW 6: RESOURCES -->
+                <section class="view-section" id="view-resources">
+                    <div class="page-heading-area">
+                        <div class="page-heading-info">
+                            <h1>State Veterinary Resources & Logistics Inventory</h1>
+                            <p>Real-time depot stock of vaccines, RT-PCR kits, mobile diagnostic units, and veterinary roster.</p>
+                        </div>
+                    </div>
+                    <div id="resourcesGridContainer"></div>
+                </section>
+
+                <!-- VIEW 7: REPORTS -->
+                <section class="view-section" id="view-reports">
+                    <div class="page-heading-area">
+                        <div class="page-heading-info">
+                            <h1>Epidemiological Bulletins & Gazetted Reports</h1>
+                            <p>Generate, review, and download official weekly disease surveillance bulletins.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="App.openGenerateReportModal()">+ Generate Custom Report</button>
+                    </div>
+                    <div id="reportsLibraryContainer"></div>
+                </section>
+
+                <!-- VIEW 8: ALERTS -->
+                <section class="view-section" id="view-alerts">
+                    <div class="page-heading-area">
+                        <div class="page-heading-info">
+                            <h1>Government Early Warning & Advisory Broadcast</h1>
+                            <p>Executive orders and bilingual statutory advisories under Infectious Diseases Act 2009.</p>
+                        </div>
+                        <button class="btn btn-primary btn-sm" onclick="App.openAdvisoryModal()">+ Publish Advisory</button>
+                    </div>
+                    <div id="alertsBroadcastContainer"></div>
+                </section>
+
+                <!-- VIEW 9: DATA SYNC -->
+                <section class="view-section" id="view-data-sync">
+                    <div class="page-heading-area">
+                        <div class="page-heading-info">
+                            <h1>Inter-Agency Data Synchronization & Gateway Health</h1>
+                            <p>Telemetry integration with National Animal Disease Referral System (NADRS II), INAPH, and LIMS Labs.</p>
+                        </div>
+                    </div>
+                    <div id="dataSyncStatusContainer"></div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- MODAL 1: OUTBREAK INVESTIGATION DOSSIER -->
+    <div class="modal-overlay" id="outbreakDossierModal" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div>
+                    <div class="modal-title">Epidemiological Outbreak Dossier</div>
+                    <div style="font-size:11px; color:var(--text-tertiary);" id="modalOutbreakLocation">Tamil Nadu > Coimbatore</div>
+                </div>
+                <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body">
+                <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px;">
+                    <div>
+                        <div style="font-size:11px; color:var(--text-tertiary);">Outbreak Identifier</div>
+                        <div style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:#0369a1;" id="modalOutbreakId">OB-021</div>
+                    </div>
+                    <div>
+                        <div style="font-size:11px; color:var(--text-tertiary);">Infectious Disease</div>
+                        <div style="font-size:15px; font-weight:700; color:var(--risk-critical);" id="modalOutbreakDisease">Lumpy Skin Disease</div>
+                    </div>
+                    <span class="badge badge-critical">HIGH RISK</span>
+                </div>
+
+                <div class="popup-grid">
+                    <div class="popup-grid-item"><div class="popup-item-label">Confirmed Cases</div><div class="popup-item-val" id="modalOutbreakCases" style="color:var(--risk-critical);">23</div></div>
+                    <div class="popup-grid-item"><div class="popup-item-label">Suspected Cases</div><div class="popup-item-val" id="modalOutbreakSuspected" style="color:var(--risk-attention);">11</div></div>
+                    <div class="popup-grid-item"><div class="popup-item-label">Animals Affected</div><div class="popup-item-val" id="modalOutbreakAffected">421 Heads</div></div>
+                    <div class="popup-grid-item"><div class="popup-item-label">Perimeter Radius</div><div class="popup-item-val" id="modalOutbreakContainment">5 km Radius</div></div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Nodal Veterinary Officer</label>
+                    <div style="font-size:13px; font-weight:600;" id="modalOutbreakVetOfficer">Dr. K. Senthilvel, DVO</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Epidemiological Clinical Summary</label>
+                    <div style="font-size:12px; line-height:1.4; color:var(--text-secondary); background:#fafaf9; border:1px solid #e7e5e4; padding:10px; border-radius:6px;">
+                        Acute fever (>104°F) accompanied by nodular cutaneous lesions (2-5cm diameter) on neck, trunk, and udder of Holstein Friesian cows. Vector fly activity elevated due to unseasonal showers. 5km ring vaccination initiated with homologous Goat Pox vaccine.
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-modal-close>Close</button>
+                <button class="btn btn-primary" onclick="App.openVaccineRequisitionModal(); document.getElementById('outbreakDossierModal').classList.remove('active');">Allocate Ring Vaccines →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: CREATE ADVISORY -->
+    <div class="modal-overlay" id="createAdvisoryModal" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title">Publish Official Disease Control Advisory</div>
+                <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Advisory Urgency</label>
+                    <select class="form-select" id="advUrgencySelect">
+                        <option value="CRITICAL">🔴 CRITICAL — Immediate Shandy Ban & Quarantine Order</option>
+                        <option value="HIGH">🟠 HIGH — Ring Vaccination & Bio-Security Protocol</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Advisory Title</label>
+                    <input type="text" class="form-input" id="advTitleInput" value="Mandatory Biosecurity & Cattle Movement Restrictions in Western Districts">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Statutory Text (English)</label>
+                    <textarea class="form-textarea" rows="3">In exercise of powers under Section 6 of The Prevention and Control of Infectious and Contagious Diseases in Animals Act, 2009, all livestock transport and weekly markets within 10km of active clusters are restricted.</textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">அதிகாரப்பூர்வ ஆணை (Tamil Translation)</label>
+                    <textarea class="form-textarea" rows="2">கால்நடை தொற்றுநோய் தடுப்புச் சட்டம் 2009-ன் கீழ், நோய் பாதிப்பு மண்டலங்களில் கால்நடை போக்குவரத்து மற்றும் வாராந்திர சந்தைகள் உடனடியாக தடை செய்யப்படுகின்றன.</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-modal-close>Cancel</button>
+                <button class="btn btn-primary" onclick="App.submitOfficialAdvisory()">Broadcast Order</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: VACCINE REQUISITION -->
+    <div class="modal-overlay" id="vaccineRequisitionModal" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title">Cold-Chain Vaccine Stock Requisition & Dispatch</div>
+                <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Target Veterinary Dispensary / Depot</label>
+                    <input type="text" class="form-input" id="reqDepotName" value="Pollachi Central Veterinary Dispensary">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Vaccine Type & Batch</label>
+                    <select class="form-select" id="reqVaccineType">
+                        <option>LSD Goat Pox Strain (100-dose vials) — Batch GPV-882</option>
+                        <option>FMD Polyvalent Inactivated Oil Adjuvant — Batch FMD-9041</option>
+                        <option>Anthrax Spore Vaccine — Batch ANX-310</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Required Doses</label>
+                    <input type="number" class="form-input" id="reqDoseQuantity" value="450">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-modal-close>Cancel</button>
+                <button class="btn btn-primary" onclick="App.submitVaccineRequisition()">Approve & Dispatch</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: GENERATE REPORT -->
+    <div class="modal-overlay" id="generateReportModal" role="dialog" aria-modal="true">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-title">Generate Government Surveillance Bulletin</div>
+                <button class="modal-close-btn" data-modal-close>✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Report Period</label>
+                    <select class="form-select">
+                        <option>Current Epidemiological Week (Week 34 - Aug 2026)</option>
+                        <option>Monthly Surveillance Summary (August 2026)</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Included Modules</label>
+                    <div style="display:flex; flex-direction:column; gap:6px; font-size:12px;">
+                        <label><input type="checkbox" checked style="accent-color:var(--gov-green);"> Active Outbreak GIS Mapping & Spot Density</label>
+                        <label><input type="checkbox" checked style="accent-color:var(--gov-green);"> 5km Ring Vaccination Progress vs Target</label>
+                        <label><input type="checkbox" checked style="accent-color:var(--gov-green);"> LIMS Laboratory RT-PCR & ELISA Confirmation Logs</label>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-modal-close>Cancel</button>
+                <button class="btn btn-primary" onclick="App.downloadReportSimulation('PDF')">Generate & Download PDF</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- =====================================================================
+         EMBEDDED JAVASCRIPT LOGIC & MOCK DATA (SELF-CONTAINED)
+         ===================================================================== -->
+    <script>
+        const MockData = {
+            mapMarkers: [
+                { id: "LOC-CBE", district: "Coimbatore", block: "Pollachi & Perur", state: "Tamil Nadu", x: 28, y: 46, risk: "HIGH", riskClass: "high-risk", disease: "Lumpy Skin Disease", status: "ACTIVE", confirmedCases: 23, suspectedCases: 11, affectedFarms: 8, animalsAffected: 421, ringRadiusKm: 5, containmentStatus: "Level-3 Containment Active" },
+                { id: "LOC-ERD", district: "Erode", block: "Gobichettipalayam", state: "Tamil Nadu", x: 46, y: 38, risk: "HIGH", riskClass: "high-risk", disease: "Anthrax Surveillance", status: "CONTAINED", confirmedCases: 8, suspectedCases: 4, affectedFarms: 3, animalsAffected: 142, ringRadiusKm: 3, containmentStatus: "Carcass Burial Sealed" },
+                { id: "LOC-SLM", district: "Salem", block: "Omalur & Attur", state: "Tamil Nadu", x: 62, y: 28, risk: "LOW", riskClass: "low-risk", disease: "Brucellosis", status: "MONITORING", confirmedCases: 5, suspectedCases: 2, affectedFarms: 2, animalsAffected: 73, ringRadiusKm: 2, containmentStatus: "Serological Screening Active" },
+                { id: "LOC-TPR", district: "Tiruppur", block: "Kangeyam & Dharapuram", state: "Tamil Nadu", x: 39, y: 52, risk: "MEDIUM", riskClass: "medium-risk", disease: "PPR (Goat Plague)", status: "ACTIVE", confirmedCases: 14, suspectedCases: 6, affectedFarms: 5, animalsAffected: 185, ringRadiusKm: 4, containmentStatus: "Shandy Movement Banned" },
+                { id: "LOC-MDU", district: "Madurai", block: "Melur & Thirumangalam", state: "Tamil Nadu", x: 54, y: 74, risk: "HIGH", riskClass: "high-risk", disease: "Lumpy Skin Disease", status: "ACTIVE", confirmedCases: 19, suspectedCases: 8, affectedFarms: 6, animalsAffected: 310, ringRadiusKm: 5, containmentStatus: "Vector Fogging Active" },
+                { id: "LOC-PLK", district: "Palakkad (Border Watch)", block: "Walayar Corridor", state: "Kerala Border", x: 18, y: 58, risk: "MEDIUM", riskClass: "medium-risk", disease: "Foot & Mouth Disease", status: "ACTIVE", confirmedCases: 11, suspectedCases: 7, affectedFarms: 4, animalsAffected: 238, ringRadiusKm: 6, containmentStatus: "Transit Checkpost Active" },
+                { id: "LOC-NMK", district: "Namakkal", block: "Paramathi Velur", state: "Tamil Nadu", x: 58, y: 44, risk: "CONTROLLED", riskClass: "controlled-risk", disease: "Black Quarter (BQ)", status: "CONTROLLED", confirmedCases: 3, suspectedCases: 1, affectedFarms: 1, animalsAffected: 45, ringRadiusKm: 2, containmentStatus: "Post-Control Zone" },
+                { id: "LOC-DGL", district: "Dindigul", block: "Oddanchatram", state: "Tamil Nadu", x: 48, y: 64, risk: "SUSPECTED", riskClass: "suspected-risk", disease: "Haemorrhagic Septicaemia", status: "SUSPECTED", confirmedCases: 4, suspectedCases: 9, affectedFarms: 3, animalsAffected: 88, ringRadiusKm: 3, containmentStatus: "Precautionary Ring" }
+            ],
+
+            activeOutbreaksTable: [
+                { id: "OB-021", disease: "Lumpy Skin Disease", state: "Tamil Nadu", district: "Coimbatore", block: "Pollachi North", cases: 23, suspected: 11, animalsAffected: 421, risk: "HIGH", status: "ACTIVE", vetOfficer: "Dr. K. Senthilvel", containmentZone: "5 km Radius", lastReported: "24 Aug 2026, 11:15 AM" },
+                { id: "OB-020", disease: "Foot & Mouth Disease", state: "Kerala", district: "Palakkad", block: "Walayar Corridor", cases: 11, suspected: 7, animalsAffected: 238, risk: "MEDIUM", status: "ACTIVE", vetOfficer: "Dr. V. Rajesh", containmentZone: "6 km Buffer", lastReported: "24 Aug 2026, 12:05 PM" },
+                { id: "OB-019", disease: "Brucellosis", state: "Tamil Nadu", district: "Salem", block: "Omalur", cases: 5, suspected: 2, animalsAffected: 73, risk: "LOW", status: "MONITORING", vetOfficer: "Dr. R. Kavitha", containmentZone: "2 km Surveillance", lastReported: "23 Aug 2026, 04:45 PM" },
+                { id: "OB-018", disease: "Anthrax Surveillance", state: "Tamil Nadu", district: "Erode", block: "Gobichettipalayam", cases: 8, suspected: 4, animalsAffected: 142, risk: "HIGH", status: "CONTAINED", vetOfficer: "Dr. P. Manivannan", containmentZone: "3 km Bio-Safety", lastReported: "24 Aug 2026, 09:30 AM" },
+                { id: "OB-017", disease: "PPR (Goat Plague)", state: "Tamil Nadu", district: "Tiruppur", block: "Dharapuram", cases: 14, suspected: 6, animalsAffected: 185, risk: "MEDIUM", status: "ACTIVE", vetOfficer: "Dr. T. Anandakumar", containmentZone: "4 km Radius", lastReported: "24 Aug 2026, 10:20 AM" },
+                { id: "OB-016", disease: "Lumpy Skin Disease", state: "Tamil Nadu", district: "Madurai", block: "Melur", cases: 19, suspected: 8, animalsAffected: 310, risk: "HIGH", status: "ACTIVE", vetOfficer: "Dr. N. Balamurugan", containmentZone: "5 km Radius", lastReported: "24 Aug 2026, 08:40 AM" }
+            ],
+
+            actionsRequired: [
+                { id: "ACT-01", severity: "critical", badge: "CRITICAL", title: "450 vaccines required", description: "Pollachi Block, Coimbatore — Urgent buffer stock replenishment of Goat Pox vaccine.", target: "Pollachi Central Dispensary", buttonText: "Dispatch Stock", actionType: "dispatch_vaccines" },
+                { id: "ACT-02", severity: "warning", badge: "WARNING", title: "3 villages require inspection", description: "Perur, Annur, and Sulur — Suspected nodular skin lesions reported by squads.", target: "Perur, Annur, Sulur", buttonText: "Assign Squads", actionType: "assign_squads" },
+                { id: "ACT-03", severity: "critical", badge: "CRITICAL", title: "2 veterinary response teams required", description: "Salem-Omalur corridor — Inter-district mobile epidemic containment units needed.", target: "Salem Checkpost #4", buttonText: "Deploy Teams", actionType: "deploy_teams" },
+                { id: "ACT-04", severity: "attention", badge: "ATTENTION", title: "1 containment plan pending approval", description: "Tiruppur Cluster OB-017 — Proposed 5km bio-security perimeter awaiting sign-off.", target: "Tiruppur Admin", buttonText: "Review & Sign", actionType: "review_plan" }
+            ],
+
+            governmentResponseStatus: [
+                { label: "Containment Actions", percentage: 72, target: "90%", status: "3 Buffer Zones Active" },
+                { label: "Vaccination Coverage", percentage: 74, target: "85%", status: "Ring Immunization in 5km Radius" },
+                { label: "Field Inspections", percentage: 81, target: "80%", status: "42 Mobile Squads Deployed" },
+                { label: "Case Verification", percentage: 94, target: "95%", status: "RT-PCR Turnaround < 18h" },
+                { label: "Resource Allocation", percentage: 68, target: "85%", status: "Replenishment Dispatched" }
+            ],
+
+            recentAlerts: [
+                { id: "ALT-901", severity: "critical", badge: "CRITICAL", title: "New Lumpy Skin Disease cluster detected in Coimbatore", message: "Pollachi North block reported 8 acute cases in crossbred Holstein Friesian cattle. Immediate 5km ring vaccination mandated.", time: "12 mins ago" },
+                { id: "ALT-902", severity: "warning", badge: "WARNING", title: "FMD cases increased in Palakkad", message: "Walayar checkpost flagged livestock vehicles without vaccination certificate.", time: "45 mins ago" },
+                { id: "ALT-903", severity: "resource", badge: "RESOURCE", title: "LSD vaccine stock below required threshold", message: "Coimbatore Central Depot current stock at 850 doses against safety buffer threshold of 1,300 doses.", time: "2 hours ago" },
+                { id: "ALT-904", severity: "information", badge: "INFORMATION", title: "New verified disease report received", message: "Perur block paravet field report verified by Dr. K. Senthilvel.", time: "3 hours ago" }
+            ],
+
+            containmentZones: [
+                { zoneId: "CZ-TN-001", district: "Coimbatore (Pollachi)", disease: "Lumpy Skin Disease", infected: "1 km Radius", surveillance: "5 km Radius", buffer: "10 km Radius", villages: 14, census: 6240, checkposts: 6, status: "STRICT CONTAINMENT" },
+                { zoneId: "CZ-TN-002", district: "Tiruppur (Dharapuram)", disease: "PPR (Goat Plague)", infected: "1 km Radius", surveillance: "4 km Radius", buffer: "8 km Radius", villages: 9, census: 4180, checkposts: 3, status: "ACTIVE SURVEILLANCE" }
+            ],
+
+            vaccinationPrograms: [
+                { id: "VAC-LSD-Q3", disease: "Lumpy Skin Disease", target: 25000, done: 18500, pct: 74, temp: "4.2°C (Optimal 2°C-8°C)", status: "IN PROGRESS" },
+                { id: "VAC-FMD-R5", disease: "Foot & Mouth Disease", target: 42000, done: 36960, pct: 88, temp: "3.8°C (Optimal)", status: "ON SCHEDULE" }
+            ],
+
+            resources: {
+                vaccines: [
+                    { name: "LSD Goat Pox Strain (100-dose)", stock: 4850, status: "REORDER TRIGGERED" },
+                    { name: "FMD Oil Adjuvant Polyvalent", stock: 12400, status: "HEALTHY" },
+                    { name: "Anthrax Spore Vaccine", stock: 2200, status: "HEALTHY" }
+                ],
+                personnel: [
+                    { role: "Veterinary Assistant Surgeons", deployed: 138, total: 142 },
+                    { role: "Mobile Epidemic Teams (MERT)", deployed: 14, total: 16 },
+                    { role: "Livestock Inspectors / Paravets", deployed: 365, total: 380 }
+                ]
+            }
+        };
+
+        class LivestockDiseaseMap {
+            constructor(containerId) {
+                this.container = document.getElementById(containerId);
+                this.markers = MockData.mapMarkers;
+                this.selectedRisk = "ALL";
+                this.selectedDisease = "ALL";
+                this.init();
+            }
+
+            init() {
+                if (!this.container) return;
+                this.container.innerHTML = `
+                    <div class="map-controls-toolbar">
+                        <div style="display:flex; gap:8px; align-items:center;">
+                            <select id="${this.container.id}_riskFilter" class="filter-select">
+                                <option value="ALL">All Risk Levels</option>
+                                <option value="HIGH">🔴 High Risk</option>
+                                <option value="MEDIUM">🟠 Medium Risk</option>
+                                <option value="SUSPECTED">🟡 Suspected</option>
+                                <option value="CONTROLLED">🟢 Controlled</option>
+                            </select>
+                            <select id="${this.container.id}_diseaseFilter" class="filter-select">
+                                <option value="ALL">All Diseases</option>
+                                <option value="Lumpy Skin Disease">LSD</option>
+                                <option value="Foot & Mouth Disease">FMD</option>
+                                <option value="Anthrax Surveillance">Anthrax</option>
+                                <option value="PPR (Goat Plague)">PPR</option>
+                            </select>
+                        </div>
+                        <div class="map-legend-pills">
+                            <span class="legend-pill"><span class="legend-dot red"></span> High</span>
+                            <span class="legend-pill"><span class="legend-dot orange"></span> Medium</span>
+                            <span class="legend-pill"><span class="legend-dot yellow"></span> Suspected</span>
+                            <span class="legend-pill"><span class="legend-dot green"></span> Controlled</span>
+                        </div>
+                    </div>
+                    <div class="map-viewport" id="${this.container.id}_viewport">
+                        <svg class="map-svg-canvas" viewBox="0 0 800 520">
+                            <g id="${this.container.id}_districts">
+                                <path class="district-polygon" d="M 190 260 L 260 210 L 330 230 L 310 340 L 210 360 L 180 300 Z" style="fill:#e0f2fe; stroke:#38bdf8; stroke-width:2;" />
+                                <path class="district-polygon" d="M 60 280 L 180 300 L 190 260 L 110 210 L 50 240 Z" style="fill:#fef3c7; stroke:#f59e0b; stroke-dasharray:4,3;" />
+                                <path class="district-polygon" d="M 260 210 L 410 170 L 460 240 L 370 290 L 330 230 Z" />
+                                <path class="district-polygon" d="M 410 170 L 580 120 L 610 200 L 490 240 L 460 240 Z" />
+                                <path class="district-polygon" d="M 330 230 L 370 290 L 390 380 L 290 400 L 310 340 Z" />
+                                <path class="district-polygon" d="M 460 240 L 490 240 L 580 280 L 510 340 L 370 290 Z" />
+                                <path class="district-polygon" d="M 290 400 L 390 380 L 510 340 L 490 440 L 360 460 Z" />
+                                <path class="district-polygon" d="M 360 460 L 490 440 L 560 470 L 520 515 L 390 515 Z" style="fill:#fef2f2; stroke:#f87171;" />
+                            </g>
+                            <g id="${this.container.id}_labels">
+                                <text x="245" y="295" class="district-label">COIMBATORE</text>
+                                <text x="110" y="270" class="district-label" style="fill:#b45309;">PALAKKAD (KL)</text>
+                                <text x="355" y="235" class="district-label">ERODE</text>
+                                <text x="495" y="175" class="district-label">SALEM</text>
+                                <text x="330" y="340" class="district-label">TIRUPPUR</text>
+                                <text x="480" y="285" class="district-label">NAMAKKAL</text>
+                                <text x="385" y="420" class="district-label">DINDIGUL</text>
+                                <text x="435" y="485" class="district-label">MADURAI</text>
+                            </g>
+                            <g id="${this.container.id}_rings"></g>
+                        </svg>
+                        <div id="${this.container.id}_overlay" style="position:absolute; inset:0; pointer-events:none;"></div>
+                        <div class="map-popup-card" id="${this.container.id}_popup">
+                            <div class="popup-header">
+                                <div>
+                                    <div class="popup-disease-title" id="${this.container.id}_pDisease">Lumpy Skin Disease</div>
+                                    <div class="popup-district-sub" id="${this.container.id}_pDist">Coimbatore • Pollachi</div>
+                                </div>
+                                <button class="popup-close-btn" onclick="document.getElementById('${this.container.id}_popup').classList.remove('active')">✕</button>
+                            </div>
+                            <div class="popup-grid">
+                                <div class="popup-grid-item"><div class="popup-item-label">Confirmed</div><div class="popup-item-val" id="${this.container.id}_pConf" style="color:var(--risk-critical);">23</div></div>
+                                <div class="popup-grid-item"><div class="popup-item-label">Suspected</div><div class="popup-item-val" id="${this.container.id}_pSusp" style="color:var(--risk-attention);">11</div></div>
+                                <div class="popup-grid-item"><div class="popup-item-label">Affected Farms</div><div class="popup-item-val" id="${this.container.id}_pFarms">8</div></div>
+                                <div class="popup-grid-item"><div class="popup-item-label">Animals Affected</div><div class="popup-item-val" id="${this.container.id}_pAnimals">421</div></div>
+                            </div>
+                            <button class="btn btn-primary btn-sm" id="${this.container.id}_pBtn" style="width:100%;">View Outbreak</button>
+                        </div>
+                    </div>
+                `;
+
+                this.renderPins();
+
+                document.getElementById(`${this.container.id}_riskFilter`).addEventListener("change", (e) => {
+                    this.selectedRisk = e.target.value;
+                    this.renderPins();
+                });
+                document.getElementById(`${this.container.id}_diseaseFilter`).addEventListener("change", (e) => {
+                    this.selectedDisease = e.target.value;
+                    this.renderPins();
+                });
+            }
+
+            renderPins() {
+                const overlay = document.getElementById(`${this.container.id}_overlay`);
+                const rings = document.getElementById(`${this.container.id}_rings`);
+                if (!overlay || !rings) return;
+
+                overlay.innerHTML = "";
+                rings.innerHTML = "";
+
+                const filtered = this.markers.filter(m => {
+                    const r = (this.selectedRisk === "ALL" || m.risk === this.selectedRisk);
+                    const d = (this.selectedDisease === "ALL" || m.disease.includes(this.selectedDisease));
+                    return r && d;
+                });
+
+                filtered.forEach(m => {
+                    const pin = document.createElement("div");
+                    pin.className = `map-marker-pin ${m.riskClass}`;
+                    pin.style.left = `${m.x}%`;
+                    pin.style.top = `${m.y}%`;
+                    pin.style.pointerEvents = "auto";
+                    pin.innerHTML = `<div class="marker-pulse-ring"></div><div class="marker-core"></div>`;
+                    
+                    pin.addEventListener("click", () => {
+                        const popup = document.getElementById(`${this.container.id}_popup`);
+                        document.getElementById(`${this.container.id}_pDisease`).textContent = m.disease;
+                        document.getElementById(`${this.container.id}_pDist`).textContent = `${m.district} • ${m.block}`;
+                        document.getElementById(`${this.container.id}_pConf`).textContent = m.confirmedCases;
+                        document.getElementById(`${this.container.id}_pSusp`).textContent = m.suspectedCases;
+                        document.getElementById(`${this.container.id}_pFarms`).textContent = m.affectedFarms;
+                        document.getElementById(`${this.container.id}_pAnimals`).textContent = m.animalsAffected;
+
+                        document.getElementById(`${this.container.id}_pBtn`).onclick = () => App.openOutbreakModal(m.district);
+
+                        popup.style.left = `${Math.min(m.x * 6 + 10, 480)}px`;
+                        popup.style.top = `${Math.min(m.y * 3.5, 200)}px`;
+                        popup.classList.add("active");
+                    });
+
+                    overlay.appendChild(pin);
+                });
+            }
+        }
+
+        class DiseaseTrendChart {
+            constructor(containerId) {
+                this.container = document.getElementById(containerId);
+                this.render();
+            }
+
+            render() {
+                if (!this.container) return;
+                const labels = ["18 Aug", "19 Aug", "20 Aug", "21 Aug", "22 Aug", "23 Aug", "24 Aug"];
+
+                this.container.innerHTML = `
+                    <div class="chart-legend-row">
+                        <span class="chart-legend-item"><span class="chart-legend-line confirmed"></span> Confirmed (23)</span>
+                        <span class="chart-legend-item"><span class="chart-legend-line suspected"></span> Suspected (11)</span>
+                        <span class="chart-legend-item"><span class="chart-legend-line highrisk"></span> High-Risk (14)</span>
+                    </div>
+                    <div class="chart-viewport-wrapper">
+                        <svg class="chart-svg-container" viewBox="0 0 600 180" preserveAspectRatio="none">
+                            <line x1="30" y1="30" x2="570" y2="30" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+                            <line x1="30" y1="80" x2="570" y2="80" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+                            <line x1="30" y1="130" x2="570" y2="130" stroke="#e2e8f0" stroke-dasharray="3,3"/>
+
+                            <polyline fill="none" stroke="#0284c7" stroke-width="2.5" points="30,120 120,100 210,80 300,45 390,85 480,50 570,75" />
+                            <polyline fill="none" stroke="#f59e0b" stroke-width="2" points="30,140 120,125 210,105 300,90 390,115 480,110 570,130" />
+                            <polyline fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="4,3" points="30,155 120,145 210,130 300,110 390,125 480,105 570,115" />
+                        </svg>
+                        <div style="display:flex; justify-content:space-between; font-size:10px; color:#64748b; margin-top:6px; padding:0 10px;">
+                            ${labels.map(l => `<span>${l}</span>`).join("")}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        const App = {
+            init() {
+                this.bindNavigation();
+                this.renderActiveOutbreaksTable();
+                this.renderResponseProgress();
+                this.renderRecentAlertsFeed();
+                this.bindActionRequired();
+                this.bindSearch();
+                this.bindNotifications();
+                this.bindModals();
+
+                new LivestockDiseaseMap("dashboardDiseaseMap");
+                new DiseaseTrendChart("diseaseTrendChartContainer");
+
+                setInterval(() => {
+                    const now = new Date();
+                    const el = document.getElementById("headerLiveTimestamp");
+                    if (el) el.textContent = `24 Aug 2026, ${now.toLocaleTimeString("en-IN")}`;
+                }, 1000);
+            },
+
+            bindNavigation() {
+                document.querySelectorAll(".sidebar-nav .nav-item").forEach(item => {
+                    item.addEventListener("click", (e) => {
+                        e.preventDefault();
+                        const view = item.getAttribute("data-view");
+                        this.switchView(view);
+                    });
+                });
+
+                const mobBtn = document.getElementById("mobileSidebarToggle");
+                if (mobBtn) {
+                    mobBtn.addEventListener("click", () => {
+                        document.getElementById("sidebarElement").classList.toggle("mobile-open");
+                    });
+                }
+            },
+
+            switchView(viewName) {
+                document.querySelectorAll(".sidebar-nav .nav-item").forEach(el => {
+                    el.classList.toggle("active", el.getAttribute("data-view") === viewName);
+                });
+                document.querySelectorAll(".view-section").forEach(sec => {
+                    sec.classList.toggle("active", sec.id === `view-${viewName}`);
+                });
+
+                if (viewName === "disease-map") new LivestockDiseaseMap("fullGisMapContainer");
+                if (viewName === "outbreaks") this.renderOutbreaksFull();
+                if (viewName === "containment") this.renderContainmentFull();
+                if (viewName === "vaccination") this.renderVaccinationFull();
+                if (viewName === "resources") this.renderResourcesFull();
+                if (viewName === "reports") this.renderReportsFull();
+                if (viewName === "alerts") this.renderAlertsFull();
+                if (viewName === "data-sync") this.renderDataSyncFull();
+
+                document.getElementById("sidebarElement").classList.remove("mobile-open");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+            },
+
+            renderActiveOutbreaksTable(query = "") {
+                const tbody = document.getElementById("activeOutbreaksTableBody");
+                if (!tbody) return;
+
+                let list = MockData.activeOutbreaksTable;
+                if (query) {
+                    const q = query.toLowerCase();
+                    list = list.filter(o => o.disease.toLowerCase().includes(q) || o.district.toLowerCase().includes(q) || o.id.toLowerCase().includes(q));
+                }
+
+                tbody.innerHTML = list.map(o => `
+                    <tr onclick="App.openOutbreakModal('${o.district}', '${o.id}')">
+                        <td><span class="outbreak-id-badge">${o.id}</span></td>
+                        <td class="disease-cell">${o.disease}</td>
+                        <td>${o.state}</td>
+                        <td><strong>${o.district}</strong> <span style="font-size:11px; color:#64748b;">(${o.block})</span></td>
+                        <td><strong style="color:var(--risk-critical);">${o.cases}</strong></td>
+                        <td>${o.animalsAffected}</td>
+                        <td><span class="badge ${o.risk === 'HIGH' ? 'badge-critical' : o.risk === 'MEDIUM' ? 'badge-warning' : 'badge-attention'}">${o.risk}</span></td>
+                        <td><span class="badge ${o.status === 'ACTIVE' ? 'badge-active' : 'badge-controlled'}">${o.status}</span></td>
+                        <td><button class="btn btn-secondary btn-sm" onclick="event.stopPropagation(); App.openOutbreakModal('${o.district}', '${o.id}')">Inspect</button></td>
+                    </tr>
+                `).join("");
+            },
+
+            renderResponseProgress() {
+                const c = document.getElementById("govResponseProgressContainer");
+                if (!c) return;
+                c.innerHTML = MockData.governmentResponseStatus.map(s => `
+                    <div class="status-progress-item">
+                        <div class="status-progress-labels">
+                            <span class="status-progress-name">${s.label}</span>
+                            <span class="status-progress-pct">${s.percentage}%</span>
+                        </div>
+                        <div class="gov-progress-track">
+                            <div class="gov-progress-fill" style="width:${s.percentage}%;"></div>
+                        </div>
+                        <div class="status-sub-note">${s.status}</div>
+                    </div>
+                `).join("");
+            },
+
+            renderRecentAlertsFeed() {
+                const c = document.getElementById("recentAlertsFeedContainer");
+                if (!c) return;
+                c.innerHTML = MockData.recentAlerts.map(a => `
+                    <div class="alert-feed-card ${a.severity}" onclick="App.showToast('Acknowledged: ${a.title}')" style="cursor:pointer;">
+                        <div style="display:flex; justify-content:space-between;">
+                            <span class="badge ${a.severity === 'critical' ? 'badge-critical' : a.severity === 'warning' ? 'badge-warning' : a.severity === 'resource' ? 'badge-attention' : 'badge-monitoring'}">${a.badge}</span>
+                            <span style="font-size:10px; color:#64748b;">${a.time}</span>
+                        </div>
+                        <div class="alert-title" style="margin-top:2px;">${a.title}</div>
+                        <div class="alert-snippet">${a.message}</div>
+                    </div>
+                `).join("");
+            },
+
+            bindActionRequired() {
+                const c = document.getElementById("actionRequiredItemsContainer");
+                if (!c) return;
+                c.innerHTML = MockData.actionsRequired.map(act => `
+                    <div class="action-item-row" id="act-row-${act.id}">
+                        <div class="action-item-left">
+                            <div class="action-severity-bullet ${act.severity}"></div>
+                            <div>
+                                <div class="action-item-headline">
+                                    <span>${act.title}</span>
+                                    <span class="badge ${act.severity === 'critical' ? 'badge-critical' : 'badge-warning'}" style="font-size:9px;">${act.badge}</span>
+                                </div>
+                                <div class="action-item-desc">${act.description}</div>
+                            </div>
+                        </div>
+                        <button class="btn ${act.severity === 'critical' ? 'btn-primary' : 'btn-secondary'} btn-sm" onclick="App.handleAction('${act.id}', '${act.actionType}')">
+                            ${act.buttonText} →
+                        </button>
+                    </div>
+                `).join("");
+            },
+
+            handleAction(id, type) {
+                if (type === "dispatch_vaccines") this.openVaccineRequisitionModal();
+                else if (type === "review_plan") this.showToast("Containment Plan Signed & Gazetted by Surveillance Commissioner.");
+                else this.showToast(`Action ${id} executed successfully.`);
+
+                const row = document.getElementById(`act-row-${id}`);
+                if (row) {
+                    row.style.opacity = "0.5";
+                    row.querySelector("button").textContent = "✓ Dispatched";
+                    row.querySelector("button").disabled = true;
+                }
+            },
+
+            bindSearch() {
+                const input = document.getElementById("headerSearchInput");
+                if (input) input.addEventListener("input", (e) => this.renderActiveOutbreaksTable(e.target.value));
+                const tInput = document.getElementById("outbreakTableSearchInput");
+                if (tInput) tInput.addEventListener("input", (e) => this.renderActiveOutbreaksTable(e.target.value));
+
+                const distSelect = document.getElementById("headerDistrictSelect");
+                if (distSelect) {
+                    distSelect.addEventListener("change", (e) => {
+                        const v = e.target.value;
+                        document.getElementById("headerCurrentDistrict").textContent = v === "ALL" ? "All Districts" : v;
+                        this.renderActiveOutbreaksTable(v === "ALL" ? "" : v);
+                    });
+                }
+            },
+
+            bindNotifications() {
+                const btn = document.getElementById("headerNotificationBtn");
+                const drawer = document.getElementById("notificationDrawer");
+                if (btn && drawer) {
+                    btn.addEventListener("click", (e) => { e.stopPropagation(); drawer.classList.toggle("active"); });
+                    document.addEventListener("click", () => drawer.classList.remove("active"));
+                }
+            },
+
+            bindModals() {
+                document.querySelectorAll("[data-modal-close]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        document.querySelectorAll(".modal-overlay").forEach(m => m.classList.remove("active"));
+                    });
+                });
+
+                document.querySelectorAll("[data-quick-action]").forEach(btn => {
+                    btn.addEventListener("click", () => {
+                        const act = btn.getAttribute("data-quick-action");
+                        if (act === "view-map") this.switchView("disease-map");
+                        else if (act === "manage-outbreaks") this.switchView("outbreaks");
+                        else if (act === "plan-vaccination") this.openVaccineRequisitionModal();
+                        else if (act === "manage-resources") this.switchView("resources");
+                        else if (act === "create-advisory") this.openAdvisoryModal();
+                        else if (act === "generate-report") this.openGenerateReportModal();
+                    });
+                });
+            },
+
+            openOutbreakModal(dist = "Coimbatore", id = "OB-021") {
+                const modal = document.getElementById("outbreakDossierModal");
+                const o = MockData.activeOutbreaksTable.find(x => x.district === dist || x.id === id) || MockData.activeOutbreaksTable[0];
+                document.getElementById("modalOutbreakId").textContent = o.id;
+                document.getElementById("modalOutbreakDisease").textContent = o.disease;
+                document.getElementById("modalOutbreakCases").textContent = o.cases;
+                document.getElementById("modalOutbreakSuspected").textContent = o.suspected;
+                document.getElementById("modalOutbreakAffected").textContent = `${o.animalsAffected} Heads`;
+                modal.classList.add("active");
+            },
+
+            openAdvisoryModal() { document.getElementById("createAdvisoryModal").classList.add("active"); },
+            submitOfficialAdvisory() {
+                this.showToast("Government Advisory Published and Broadcasted to 5 Districts.");
+                document.getElementById("createAdvisoryModal").classList.remove("active");
+            },
+
+            openVaccineRequisitionModal() { document.getElementById("vaccineRequisitionModal").classList.add("active"); },
+            submitVaccineRequisition() {
+                this.showToast("Vaccine Cold Chain Dispatch Order Approved.");
+                document.getElementById("vaccineRequisitionModal").classList.remove("active");
+                document.getElementById("secStatVaccinesRequired").textContent = "0 (Dispatched)";
+            },
+
+            openGenerateReportModal() { document.getElementById("generateReportModal").classList.add("active"); },
+            downloadReportSimulation(format) {
+                this.showToast(`Official Government ${format} Bulletin Generated.`);
+                document.getElementById("generateReportModal").classList.remove("active");
+            },
+
+            renderOutbreaksFull() {
+                document.getElementById("fullOutbreaksListContainer").innerHTML = MockData.activeOutbreaksTable.map(o => `
+                    <div class="card-panel" style="margin-bottom:12px; cursor:pointer;" onclick="App.openOutbreakModal('${o.district}')">
+                        <div class="card-panel-header">
+                            <div><span class="outbreak-id-badge">${o.id}</span> <strong>${o.disease}</strong> — ${o.district}</div>
+                            <span class="badge badge-critical">${o.risk} RISK</span>
+                        </div>
+                        <div class="card-panel-body" style="display:grid; grid-template-columns:repeat(3, 1fr); font-size:12px;">
+                            <div>Confirmed Cases: <strong>${o.cases}</strong></div>
+                            <div>Animals Affected: <strong>${o.animalsAffected}</strong></div>
+                            <div>Containment: <strong>${o.containmentZone}</strong></div>
+                        </div>
+                    </div>
+                `).join("");
+            },
+
+            renderContainmentFull() {
+                document.getElementById("containmentZonesListContainer").innerHTML = MockData.containmentZones.map(z => `
+                    <div class="card-panel" style="margin-bottom:16px;">
+                        <div class="card-panel-header">
+                            <div><h3>${z.zoneId} — ${z.district}</h3><p>Disease: ${z.disease}</p></div>
+                            <span class="badge badge-critical">${z.status}</span>
+                        </div>
+                        <div class="card-panel-body" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:12px;">
+                            <div style="background:#fef2f2; padding:10px; border-radius:6px;"><strong>🔴 Infected Zone:</strong> ${z.infected}</div>
+                            <div style="background:#fff7ed; padding:10px; border-radius:6px;"><strong>🟠 Surveillance Zone:</strong> ${z.surveillance}</div>
+                            <div style="background:#f0fdf4; padding:10px; border-radius:6px;"><strong>🟢 Buffer Zone:</strong> ${z.buffer}</div>
+                        </div>
+                    </div>
+                `).join("");
+            },
+
+            renderVaccinationFull() {
+                document.getElementById("vaccinationProgramsContainer").innerHTML = MockData.vaccinationPrograms.map(v => `
+                    <div class="card-panel" style="margin-bottom:14px;">
+                        <div class="card-panel-header">
+                            <div><strong>${v.id}</strong> — ${v.disease}</div>
+                            <span class="badge badge-controlled">${v.status}</span>
+                        </div>
+                        <div class="card-panel-body">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                                <span>Progress: <strong>${v.done} / ${v.target}</strong></span>
+                                <strong>${v.pct}%</strong>
+                            </div>
+                            <div class="gov-progress-track"><div class="gov-progress-fill" style="width:${v.pct}%;"></div></div>
+                            <div style="margin-top:8px; font-size:11px; color:#0284c7;">🌡 Cold Chain: ${v.temp}</div>
+                        </div>
+                    </div>
+                `).join("");
+            },
+
+            renderResourcesFull() {
+                document.getElementById("resourcesGridContainer").innerHTML = `
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+                        <div class="card-panel">
+                            <div class="card-panel-header"><h3>Vaccine Cold Storage</h3></div>
+                            <div class="card-panel-body" style="padding:0;">
+                                <table class="gov-data-table">
+                                    <thead><tr><th>Vaccine</th><th>Stock</th><th>Status</th></tr></thead>
+                                    <tbody>
+                                        ${MockData.resources.vaccines.map(v => `<tr><td>${v.name}</td><td>${v.stock} doses</td><td><span class="badge badge-controlled">${v.status}</span></td></tr>`).join("")}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="card-panel">
+                            <div class="card-panel-header"><h3>Veterinary Personnel</h3></div>
+                            <div class="card-panel-body" style="padding:0;">
+                                <table class="gov-data-table">
+                                    <thead><tr><th>Role</th><th>Deployed</th></tr></thead>
+                                    <tbody>
+                                        ${MockData.resources.personnel.map(p => `<tr><td>${p.role}</td><td><strong>${p.deployed} / ${p.total}</strong></td></tr>`).join("")}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderReportsFull() {
+                document.getElementById("reportsLibraryContainer").innerHTML = `
+                    <div class="card-panel" style="margin-bottom:12px;">
+                        <div class="card-panel-header">
+                            <div><strong>Weekly State Livestock Epidemiological Disease Bulletin (Week 34)</strong><p>Published: 24 Aug 2026</p></div>
+                            <button class="btn btn-secondary btn-sm" onclick="App.downloadReportSimulation('PDF')">Download PDF</button>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderAlertsFull() {
+                document.getElementById("alertsBroadcastContainer").innerHTML = `
+                    <div class="card-panel">
+                        <div class="card-panel-header">
+                            <div><span class="badge badge-critical">CRITICAL</span> <strong style="margin-left:8px;">Mandatory Shandy Ban in 5 Districts</strong></div>
+                            <span class="badge badge-controlled">PUBLISHED</span>
+                        </div>
+                        <div class="card-panel-body">
+                            <div style="background:#f8fafc; padding:10px; border-radius:6px; font-size:12px; margin-bottom:8px;">
+                                In exercise of powers under Section 6 of The Prevention and Control of Infectious and Contagious Diseases in Animals Act, 2009, all livestock transport and markets are suspended.
+                            </div>
+                            <div style="background:#f0fdf4; padding:10px; border-radius:6px; font-size:12px; color:#166534;">
+                                கால்நடை தொற்றுநோய் தடுப்புச் சட்டம் 2009-ன் கீழ், நோய் பாதிப்பு மண்டலங்களில் கால்நடை சந்தைகள் தடை செய்யப்படுகின்றன.
+                            </div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            renderDataSyncFull() {
+                document.getElementById("dataSyncStatusContainer").innerHTML = `
+                    <div class="card-panel">
+                        <div class="card-panel-header">
+                            <h3>National Animal Disease Referral System (NADRS II)</h3>
+                            <button class="btn btn-primary btn-sm" onclick="App.showToast('Gateway sync initiated with 142 dispensaries.')">🔄 Force Sync</button>
+                        </div>
+                        <div class="card-panel-body" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:14px;">
+                            <div style="background:#f8fafc; padding:12px; border-radius:6px;"><strong>Central Node:</strong> NIC-DAHD-TN-04 (Online)</div>
+                            <div style="background:#f8fafc; padding:12px; border-radius:6px;"><strong>INAPH Sync:</strong> Synchronized</div>
+                            <div style="background:#f8fafc; padding:12px; border-radius:6px;"><strong>LIMS Sync:</strong> Synchronized</div>
+                        </div>
+                    </div>
+                `;
+            },
+
+            showToast(msg) {
+                const c = document.getElementById("toastContainer");
+                const t = document.createElement("div");
+                t.className = "toast";
+                t.innerHTML = `<span>✓</span> <span>${msg}</span>`;
+                c.appendChild(t);
+                setTimeout(() => t.remove(), 3500);
+            }
+        };
+
+        window.App = App;
+        document.addEventListener("DOMContentLoaded", () => App.init());
+    </script>
+</body>
+</html>
