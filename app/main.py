@@ -15,6 +15,7 @@ from app.routers.appointments import router as appointments_router
 from app.routers.vaccinations import router as vaccinations_router
 from app.routers.alerts import router as alerts_router
 from app.routers.government.outbreaks import router as government_outbreaks_router
+from app.routers.government.heatmap import router as government_heatmap_router
 
 load_dotenv()
 
@@ -47,8 +48,9 @@ app.include_router(appointments_router)
 app.include_router(vaccinations_router)
 app.include_router(alerts_router)
 
-# Government Outbreak Management Router
+# Government Routers
 app.include_router(government_outbreaks_router)
+app.include_router(government_heatmap_router)
 
 
 @app.get("/")

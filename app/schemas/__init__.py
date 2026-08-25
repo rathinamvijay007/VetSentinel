@@ -52,6 +52,19 @@ from app.schemas.outbreak import (
     OutbreakCaseResponse,
     OutbreakCaseTimelineItem,
 )
+from app.schemas.heatmap import (
+    HeatmapPoint,
+    HeatmapSummary,
+    HeatmapFilters,
+    HeatmapResponse,
+    HeatmapDistrictItem,
+    HeatmapDistrictSummaryResponse,
+    HeatmapHotspotItem,
+    HeatmapHotspotsResponse,
+    GeoJSONGeometry,
+    GeoJSONFeature,
+    GeoJSONFeatureCollection,
+)
 
 __all__ = [
     "UserRegister",
@@ -112,4 +125,15 @@ __all__ = [
     "OutbreakCaseBase",
     "OutbreakCaseResponse",
     "OutbreakCaseTimelineItem",
+    "HeatmapPoint",
+    "HeatmapSummary",
+    "HeatmapFilters",
+    "HeatmapResponse",
+    "HeatmapDistrictItem",
+    "HeatmapDistrictSummaryResponse",
+    "HeatmapHotspotItem",
+    "HeatmapHotspotsResponse",
+    "GeoJSONGeometry",
+    "GeoJSONFeature",
+    "GeoJSONFeatureCollection",
 ]
