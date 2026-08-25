@@ -305,8 +305,8 @@ class LivestockDiseaseMap {
     }
 
     initLeafletOrFallback() {
-        const leafletHost = document.getElementById(`leafletMapHost_${this.container.id}`);
-        const svgHost = document.getElementById(`svgFallbackHost_${this.container.id}`);
+        const leafletHost = this.container ? (this.container.querySelector('.leaflet-map-container') || document.getElementById(`leafletMapHost_${this.container.id}`)) : null;
+        const svgHost = this.container ? (this.container.querySelector('.map-svg-canvas') || document.getElementById(`svgFallbackHost_${this.container.id}`)) : null;
 
         if (typeof window.L !== "undefined" && leafletHost) {
             try {
@@ -324,16 +324,20 @@ class LivestockDiseaseMap {
                 // Add zoom control to top-right
                 L.control.zoom({ position: 'topright' }).addTo(this.leafletMap);
 
-                // Add CartoDB Voyager / OSM tiles
-                L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-                    maxZoom: 18,
-                    subdomains: 'abcd'
+                // Add OpenStreetMap / CartoDB tiles
+                L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                    maxZoom: 19,
+                    attribution: '© OpenStreetMap contributors'
                 }).addTo(this.leafletMap);
 
                 // Initialize Layer Groups
                 this.districtBoundaryLayer = L.layerGroup().addTo(this.leafletMap);
                 this.bufferCirclesLayer = L.layerGroup().addTo(this.leafletMap);
                 this.markersLayer = L.layerGroup().addTo(this.leafletMap);
+
+                setTimeout(() => {
+                    if (this.leafletMap) this.leafletMap.invalidateSize();
+                }, 200);
 
                 return;
             } catch (err) {
@@ -407,15 +411,21 @@ class LivestockDiseaseMap {
 
         this.renderLayers();
 
-        // Auto fit bounds on initial load if All Districts
-        if (this.leafletMap && this.markersData.length > 0 && this.options.selectedDistrict === "ALL") {
-            const bounds = L.latLngBounds([]);
-            this.markersData.forEach(m => {
-                if (m.latitude && m.longitude) bounds.extend([m.latitude, m.longitude]);
-            });
-            if (bounds.isValid()) {
-                this.leafletMap.fitBounds(bounds, { padding: [40, 40], maxZoom: 8 });
-            }
+        if (this.leafletMap) {
+            setTimeout(() => {
+                if (this.leafletMap) {
+                    this.leafletMap.invalidateSize();
+                    if (this.markersData.length > 0 && this.options.selectedDistrict === "ALL") {
+                        const bounds = L.latLngBounds([]);
+                        this.markersData.forEach(m => {
+                            if (m.latitude && m.longitude) bounds.extend([m.latitude, m.longitude]);
+                        });
+                        if (bounds.isValid()) {
+                            this.leafletMap.fitBounds(bounds, { padding: [35, 35], maxZoom: 8 });
+                        }
+                    }
+                }
+            }, 150);
         }
     }
 
