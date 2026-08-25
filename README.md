@@ -6,107 +6,49 @@ A production-structured FastAPI backend built for the **Farmer / Livestock Healt
 
 ## Tech Stack
 
-- **Framework**: Python 3.10+ / FastAPI
-- **Database**: PostgreSQL 18 with `asyncpg` driver
-- **ORM**: SQLAlchemy 2.0 (Async)
-- **Migrations**: Alembic
+- **Framework**: Python 3.10+ / FastAPI & Threaded HTTP Server
+- **Database**: PostgreSQL 14+ with `asyncpg` (Async) and `psycopg2` (Sync) drivers
+- **ORM**: SQLAlchemy 2.0 (Async Session & Connection Pooling)
+- **Migrations**: Alembic & `python database.py`
+- **Frontend / GIS**: React 18, Leaflet.js v1.9.4, Leaflet.heat v0.2.0
 - **Validation**: Pydantic v2
 - **Authentication**: JWT (JSON Web Tokens) with `bcrypt` password hashing
 
 ---
 
-## Project Structure
+## PostgreSQL Database Setup
 
-```text
-farmers/
-├── app/
-│   ├── main.py              # FastAPI application entrypoint & router registration
-│   ├── database.py          # SQLAlchemy engine, session maker, & DeclarativeBase
-│   ├── models/              # SQLAlchemy database models (User, Animal, Case, Vet, etc.)
-│   ├── schemas/             # Pydantic request & response validation schemas
-│   ├── routers/             # API route handlers (Auth, Farmer, Animals, Cases, AI, Vets, etc.)
-│   ├── services/            # Core business logic and database interactions
-│   └── utils/               # Security utilities & FastAPI dependencies (JWT, auth checks)
-│
-├── alembic/                 # Database migration scripts
-│   ├── versions/            # Revision histories
-│   └── env.py               # Alembic environment configuration
-│
-├── .env                     # Local environment variables (IGNORED BY GIT)
-├── .env.example             # Environment template with placeholder values
-├── .gitignore               # Git exclusion rules
-├── alembic.ini              # Alembic configuration
-├── requirements.txt         # Pinned Python package dependencies
-└── README.md                # Project documentation
-```
-
----
-
-## Prerequisites
-
-- **Python**: 3.10 or higher
-- **PostgreSQL**: 14+ (Database named `livestock`)
-- **Git**
-
----
-
-## Quick Setup Guide
-
-### 1. Clone the Repository
+### Option A: Run PostgreSQL in Docker (Recommended & Instant)
 ```bash
-git clone <repository_url>
-cd farmers
+docker run --name vetsentinel-postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=vetsentinel -p 5432:5432 -d postgres:16
 ```
 
-### 2. Create & Activate Virtual Environment
-**Windows (PowerShell):**
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-```
-
-**Linux / macOS:**
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 3. Install Dependencies
-```bash
-pip install -r requirements.txt
-```
-
-### 4. Environment Configuration
-Copy `.env.example` to `.env` and fill in your PostgreSQL database credentials and JWT secret key:
-
-```bash
-cp .env.example .env
-```
-
-**.env content example:**
-```env
-DATABASE_URL=postgresql+asyncpg://postgres:password@localhost:5432/livestock
-JWT_SECRET=super_secret_key_farmer_portal_2026
-ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173
-```
-
----
-
-## Database Migration & Setup
-
-Ensure your local PostgreSQL server is running and the database `livestock` is created:
-
+### Option B: Local PostgreSQL Installation
+1. Start PostgreSQL server on port `5432`.
+2. Connect to PostgreSQL and create the database:
 ```sql
-CREATE DATABASE livestock;
+CREATE DATABASE vetsentinel;
 ```
 
-Run Alembic migrations to create all database tables:
+### Environment Configuration (.env)
+Create or configure `.env`:
+```env
+DATABASE_URL=postgresql+asyncpg://postgres:postgres@localhost:5432/vetsentinel
+DATABASE_URL_SYNC=postgresql://postgres:postgres@localhost:5432/vetsentinel
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=postgres
+POSTGRES_DB=vetsentinel
+POSTGRES_HOST=localhost
+POSTGRES_PORT=5432
+```
 
+### Initialize & Seed PostgreSQL Tables
+Run the database initializer to create all tables (`map_markers`, `outbreaks`, `containment_zones`, `vaccine_inventory`, etc.) and seed full Maharashtra GIS coordinates:
 ```bash
-alembic upgrade head
+python database.py
 ```
+*(Note: If PostgreSQL is offline, `database.py` and `server.py` automatically fall back to SQLite for seamless local development).*
 
-*(Sample veterinary providers and outbreak alerts automatically seed into the database on first query.)*
 
 ---
 

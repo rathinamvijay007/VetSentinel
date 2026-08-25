@@ -13,6 +13,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+*.db
+*.sqlite
+*.sqlite3
 
 # Testing & Coverage
 .pytest_cache/

@@ -56,6 +56,14 @@ app.include_router(containment_router)
 app.include_router(command_center_router)
 app.include_router(sync_router)
 
+from fastapi.responses import FileResponse
+
+# Mount Static Assets for Direct Root & Relative Path Loading
+if os.path.exists("css"):
+    app.mount("/css", StaticFiles(directory="css"), name="css")
+if os.path.exists("js"):
+    app.mount("/js", StaticFiles(directory="js"), name="js")
+
 # Mount Government Frontend Static UI
 if os.path.exists("VetSentinel"):
     app.mount("/dashboard-ui", StaticFiles(directory="VetSentinel", html=True), name="vet_sentinel")
@@ -65,6 +73,10 @@ elif os.path.exists("index.html"):
 
 @app.get("/")
 async def root():
+    if os.path.exists("index.html"):
+        return FileResponse("index.html")
+    elif os.path.exists("VetSentinel/index.html"):
+        return FileResponse("VetSentinel/index.html")
     return {
         "message": "Government Livestock Health Backend is running",
         "version": "1.0.0",
