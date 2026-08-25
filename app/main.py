@@ -1,0 +1,74 @@
+import os
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
+from dotenv import load_dotenv
+
+from app.database import engine
+from app.routers.auth import router as auth_router
+from app.routers.farmer import router as farmer_router
+from app.routers.animals import router as animals_router
+from app.routers.cases import router as cases_router
+from app.routers.ai import router as ai_router
+from app.routers.vets import router as vets_router
+from app.routers.appointments import router as appointments_router
+from app.routers.vaccinations import router as vaccinations_router
+from app.routers.alerts import router as alerts_router
+
+load_dotenv()
+
+app = FastAPI(
+    title="Farmer Portal API",
+    description="Backend API for Farmer Livestock Health Portal",
+    version="1.0.0"
+)
+
+# CORS Configuration
+raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173")
+origins = [o.strip() for o in raw_origins.split(",") if o.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth_router)
+app.include_router(farmer_router)
+app.include_router(animals_router)
+app.include_router(cases_router)
+app.include_router(ai_router)
+app.include_router(vets_router)
+app.include_router(appointments_router)
+app.include_router(vaccinations_router)
+app.include_router(alerts_router)
+
+
+@app.get("/")
+async def root():
+    return {
+        "message": "Farmer Portal Backend is running",
+        "version": "1.0.0",
+        "docs_url": "/docs"
+    }
+
+
+@app.get("/db-test")
+async def db_test():
+    try:
+        async with engine.connect() as connection:
+            await connection.execute(text("SELECT 1"))
+
+        return {
+            "status": "success",
+            "message": "FastAPI connected to PostgreSQL",
+            "database": "livestock"
+        }
+
+    except Exception as e:
+        return {
+            "status": "error",
+            "message": str(e)
+        }
