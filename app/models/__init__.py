@@ -8,6 +8,7 @@ from app.models.case_event import CaseEvent
 from app.models.vaccination import Vaccination
 from app.models.alert import Alert, AlertRead
 from app.models.outbreak import Outbreak, OutbreakCase
+from app.models.containment import ContainmentPlan, VaccinationPlan, ResourceAllocation
 
 __all__ = [
     "User",
@@ -24,4 +25,7 @@ __all__ = [
     "AlertRead",
     "Outbreak",
     "OutbreakCase",
+    "ContainmentPlan",
+    "VaccinationPlan",
+    "ResourceAllocation",
 ]
