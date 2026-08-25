@@ -264,7 +264,7 @@
             );
         }
 
-        function DiseaseMap({ onInspectOutbreak, minHeight = "480px" }) {
+        function DiseaseMap({ onInspectOutbreak, currentDistrict = "ALL", searchQuery = "", minHeight = "480px" }) {
             const containerRef = React.useRef(null);
             const mapInstanceRef = React.useRef(null);
             const [containerId] = useState(() => `diseaseMapHost_${Math.random().toString(36).substr(2, 9)}`);
@@ -274,7 +274,9 @@
                     mapInstanceRef.current = new window.LivestockDiseaseMap(containerId, {
                         apiEndpoint: "/api/disease-heatmap",
                         initialZoom: 7,
-                        center: [19.2, 75.8],
+                        center: [19.3, 75.8],
+                        selectedDistrict: currentDistrict,
+                        searchQuery: searchQuery,
                         onMarkerClick: (item) => {
                             if (onInspectOutbreak) onInspectOutbreak(item);
                         }
@@ -286,6 +288,18 @@
                     }
                 };
             }, [containerId]);
+
+            useEffect(() => {
+                if (mapInstanceRef.current && typeof mapInstanceRef.current.setDistrict === 'function') {
+                    mapInstanceRef.current.setDistrict(currentDistrict);
+                }
+            }, [currentDistrict]);
+
+            useEffect(() => {
+                if (mapInstanceRef.current && typeof mapInstanceRef.current.setSearchQuery === 'function') {
+                    mapInstanceRef.current.setSearchQuery(searchQuery);
+                }
+            }, [searchQuery]);
 
             return (
                 <div 
@@ -399,7 +413,7 @@
                                                 <button className="btn btn-secondary btn-sm" onClick={() => setCurrentView('disease-map')}>Expand Map ↗</button>
                                             </div>
                                             <div className="card-panel-body" style={{ padding: 0 }}>
-                                                <DiseaseMap onInspectOutbreak={(o) => setSelectedOutbreak(o)} />
+                                                <DiseaseMap currentDistrict={currentDistrict} searchQuery={searchQuery} onInspectOutbreak={(o) => setSelectedOutbreak(o)} />
                                             </div>
                                         </div>
 
@@ -468,7 +482,7 @@
                                         <div className="page-heading-info"><h1>Expanded GIS Surveillance Map</h1></div>
                                         <button className="btn btn-secondary btn-sm" onClick={() => setCurrentView('dashboard')}>← Return</button>
                                     </div>
-                                    <div className="card-panel"><div className="card-panel-body" style={{ padding: 0 }}><DiseaseMap onInspectOutbreak={(o) => setSelectedOutbreak(o)} minHeight="580px" /></div></div>
+                                    <div className="card-panel"><div className="card-panel-body" style={{ padding: 0 }}><DiseaseMap currentDistrict={currentDistrict} searchQuery={searchQuery} onInspectOutbreak={(o) => setSelectedOutbreak(o)} minHeight="580px" /></div></div>
                                 </section>
                             )}
 
