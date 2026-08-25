@@ -7,6 +7,9 @@ from app.models.appointment import Appointment
 from app.models.case_event import CaseEvent
 from app.models.vaccination import Vaccination
 from app.models.alert import Alert, AlertRead
+from app.models.outbreak import Outbreak, OutbreakCase
+from app.models.containment import ContainmentPlan, ContainmentFarm
+from app.models.sync import SyncRecord, ClinicalRecord
 
 __all__ = [
     "User",
@@ -21,4 +24,10 @@ __all__ = [
     "Vaccination",
     "Alert",
     "AlertRead",
+    "Outbreak",
+    "OutbreakCase",
+    "ContainmentPlan",
+    "ContainmentFarm",
+    "SyncRecord",
+    "ClinicalRecord",
 ]

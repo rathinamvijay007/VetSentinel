@@ -14,12 +14,17 @@ from app.routers.vets import router as vets_router
 from app.routers.appointments import router as appointments_router
 from app.routers.vaccinations import router as vaccinations_router
 from app.routers.alerts import router as alerts_router
+from app.routers.government_outbreaks import router as government_outbreaks_router
+from app.routers.heatmap import router as heatmap_router
+from app.routers.containment import router as containment_router
+from app.routers.command_center import router as command_center_router
+from app.routers.sync import router as sync_router
 
 load_dotenv()
 
 app = FastAPI(
     title="Farmer Portal API",
-    description="Backend API for Farmer Livestock Health Portal",
+    description="Backend API for Farmer Livestock Health Portal and Government Disease Surveillance",
     version="1.0.0"
 )
 
@@ -44,6 +49,11 @@ app.include_router(vets_router)
 app.include_router(appointments_router)
 app.include_router(vaccinations_router)
 app.include_router(alerts_router)
+app.include_router(government_outbreaks_router)
+app.include_router(heatmap_router)
+app.include_router(containment_router)
+app.include_router(command_center_router)
+app.include_router(sync_router)
 
 
 @app.get("/")
@@ -52,6 +62,15 @@ async def root():
         "message": "Farmer Portal Backend is running",
         "version": "1.0.0",
         "docs_url": "/docs"
+    }
+
+
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "healthy",
+        "service": "Government Outbreak Management API",
+        "version": "1.0.0"
     }
 
 
