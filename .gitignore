@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+venv/
+.venv/
+env/
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.*.local
+*.local
+
+# Build Outputs
+dist/
+build/
+*.egg-info/
+__pycache__/
+*.pyc
+
+# Local Databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+logs/
+
+# System & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
