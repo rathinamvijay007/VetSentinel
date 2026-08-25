@@ -19,6 +19,7 @@ from app.routers.heatmap import router as heatmap_router
 from app.routers.containment import router as containment_router
 from app.routers.command_center import router as command_center_router
 from app.routers.sync import router as sync_router
+from fastapi.staticfiles import StaticFiles
 
 load_dotenv()
 
@@ -29,7 +30,7 @@ app = FastAPI(
 )
 
 # CORS Configuration
-raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173")
+raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173,http://localhost:8000,http://127.0.0.1:8000")
 origins = [o.strip() for o in raw_origins.split(",") if o.strip()]
 
 app.add_middleware(
@@ -55,13 +56,20 @@ app.include_router(containment_router)
 app.include_router(command_center_router)
 app.include_router(sync_router)
 
+# Mount Government Frontend Static UI
+if os.path.exists("VetSentinel"):
+    app.mount("/dashboard-ui", StaticFiles(directory="VetSentinel", html=True), name="vet_sentinel")
+elif os.path.exists("index.html"):
+    app.mount("/dashboard-ui", StaticFiles(directory=".", html=True), name="root_frontend")
+
 
 @app.get("/")
 async def root():
     return {
-        "message": "Farmer Portal Backend is running",
+        "message": "Government Livestock Health Backend is running",
         "version": "1.0.0",
-        "docs_url": "/docs"
+        "docs_url": "/docs",
+        "dashboard_ui": "/dashboard-ui"
     }
 
 
