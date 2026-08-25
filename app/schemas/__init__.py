@@ -109,6 +109,15 @@ from app.schemas.dashboard import (
     DashboardInterventionsResources,
     DashboardInterventionsResponse,
 )
+from app.schemas.sync import (
+    SyncStatusEnum,
+    NADRSReportResponse,
+    SyncRecordResponse,
+    SyncHistoryResponse,
+    BulkSyncRequest,
+    BulkSyncItemResult,
+    BulkSyncResponse,
+)
 
 __all__ = [
     "UserRegister",
@@ -220,4 +229,11 @@ __all__ = [
     "DashboardInterventionsVaccination",
     "DashboardInterventionsResources",
     "DashboardInterventionsResponse",
+    "SyncStatusEnum",
+    "NADRSReportResponse",
+    "SyncRecordResponse",
+    "SyncHistoryResponse",
+    "BulkSyncRequest",
+    "BulkSyncItemResult",
+    "BulkSyncResponse",
 ]

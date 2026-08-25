@@ -9,6 +9,7 @@ from app.models.vaccination import Vaccination
 from app.models.alert import Alert, AlertRead
 from app.models.outbreak import Outbreak, OutbreakCase
 from app.models.containment import ContainmentPlan, VaccinationPlan, ResourceAllocation
+from app.models.sync import SyncRecord
 
 __all__ = [
     "User",
@@ -28,4 +29,5 @@ __all__ = [
     "ContainmentPlan",
     "VaccinationPlan",
     "ResourceAllocation",
+    "SyncRecord",
 ]

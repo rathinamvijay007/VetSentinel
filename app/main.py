@@ -18,12 +18,13 @@ from app.routers.government.outbreaks import router as government_outbreaks_rout
 from app.routers.government.heatmap import router as government_heatmap_router
 from app.routers.government.containment import router as government_containment_router
 from app.routers.government.dashboard import router as government_dashboard_router
+from app.routers.government.sync import router as government_sync_router
 
 load_dotenv()
 
 app = FastAPI(
     title="VetSentinel Livestock Health Portal & Government Command Center API",
-    description="Backend API for Livestock Health Portal, Disease Surveillance, Containment, and Command Center",
+    description="Backend API for Livestock Health Portal, Disease Surveillance, Containment, Command Center, and NADRS Synchronization",
     version="1.0.0"
 )
 
@@ -50,11 +51,12 @@ app.include_router(appointments_router)
 app.include_router(vaccinations_router)
 app.include_router(alerts_router)
 
-# Government Routers (M7, M8, M9, M10)
+# Government Routers (M7, M8, M9, M10, M11)
 app.include_router(government_outbreaks_router)
 app.include_router(government_heatmap_router)
 app.include_router(government_containment_router)
 app.include_router(government_dashboard_router)
+app.include_router(government_sync_router)
 
 
 @app.get("/")
