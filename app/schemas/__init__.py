@@ -31,6 +31,27 @@ from app.schemas.appointment import (
 )
 from app.schemas.vaccination import VaccinationCreate, VaccinationResponse, VaccinationReminderResponse
 from app.schemas.alert import AlertResponse, AlertReadResponse, SeasonalAdvisoryResponse
+from app.schemas.outbreak import (
+    OutbreakStatusEnum,
+    OutbreakRiskEnum,
+    OutbreakCenter,
+    OutbreakStatistics,
+    OutbreakTimelineItem,
+    OutbreakMapCaseItem,
+    OutbreakMapResponse,
+    OutbreakBase,
+    OutbreakCreate,
+    OutbreakResponse,
+    OutbreakListResponse,
+    GovernmentCaseDetailItem,
+    OutbreakDetailResponse,
+    OutbreakStatusUpdate,
+    OutbreakRiskUpdate,
+    OutbreakDetectionResult,
+    OutbreakCaseBase,
+    OutbreakCaseResponse,
+    OutbreakCaseTimelineItem,
+)
 
 __all__ = [
     "UserRegister",
@@ -72,4 +93,23 @@ __all__ = [
     "AlertResponse",
     "AlertReadResponse",
     "SeasonalAdvisoryResponse",
+    "OutbreakStatusEnum",
+    "OutbreakRiskEnum",
+    "OutbreakCenter",
+    "OutbreakStatistics",
+    "OutbreakTimelineItem",
+    "OutbreakMapCaseItem",
+    "OutbreakMapResponse",
+    "OutbreakBase",
+    "OutbreakCreate",
+    "OutbreakResponse",
+    "OutbreakListResponse",
+    "GovernmentCaseDetailItem",
+    "OutbreakDetailResponse",
+    "OutbreakStatusUpdate",
+    "OutbreakRiskUpdate",
+    "OutbreakDetectionResult",
+    "OutbreakCaseBase",
+    "OutbreakCaseResponse",
+    "OutbreakCaseTimelineItem",
 ]
