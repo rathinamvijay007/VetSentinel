@@ -3,879 +3,630 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Government Livestock Health Command Center | SmartLivestock</title>
-    <meta name="description" content="Official Government Livestock Health Disease Surveillance Command Center for outbreak monitoring, containment coordination, and vaccination response.">
+    <title>Government Livestock Health Command Center | VetSentinel (React 18)</title>
+    <meta name="description" content="Official Government Livestock Health Disease Surveillance Command Center - React 18 Application">
     
     <!-- Design System Stylesheet -->
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐄</text></svg>">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- React 18 & Babel Standalone (Runs React 18 directly in any browser with zero Node.js setup) -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
 </head>
 <body>
+    <div id="root"></div>
 
-    <!-- National Government Tricolor Top Accent Line -->
-    <div class="gov-top-accent"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React;
 
-    <div class="app-layout">
-        <!-- =================================================================
-             LEFT SIDEBAR (Dark Navy Government Command Center Style)
-             ================================================================= -->
-        <aside class="sidebar" id="sidebarElement">
-            <!-- Brand & Official Emblem -->
-            <div class="sidebar-brand">
-                <div class="brand-icon-wrapper" aria-hidden="true">🐄</div>
-                <div class="brand-info">
-                    <div class="brand-title">Livestock Health</div>
-                    <div class="brand-subtitle">Government Command Center</div>
-                </div>
-            </div>
+        // --- API CLIENT ---
+        const API_BASE = (window.location.port === "8000" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+            ? "http://127.0.0.1:8000/api/government"
+            : "/api/government";
 
-            <div class="sidebar-tag">
-                <span>NADSN NODE 07</span>
-                <span class="badge-state">MAHARASHTRA</span>
-            </div>
+        const API = {
+            async get(endpoint) {
+                try {
+                    const res = await fetch(`${API_BASE}${endpoint}`);
+                    if (!res.ok) throw new Error("HTTP error");
+                    return await res.json();
+                } catch (e) {
+                    return null;
+                }
+            },
+            async post(endpoint, body) {
+                try {
+                    const res = await fetch(`${API_BASE}${endpoint}`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(body)
+                    });
+                    return await res.json();
+                } catch (e) {
+                    return { success: false };
+                }
+            }
+        };
 
-            <!-- Navigation Links (9 Required Items) -->
-            <nav class="sidebar-nav" aria-label="Main Navigation">
-                <div class="nav-section-title">Surveillance & Response</div>
-                
-                <a href="#dashboard" class="nav-item active" data-view="dashboard" id="nav-dashboard">
-                    <div class="nav-item-content">
-                        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-                        <span>Dashboard</span>
-                    </div>
-                </a>
+        // --- SUB-COMPONENTS ---
+        function Header({ currentDistrict, onDistrictChange, searchQuery, onSearchChange, unreadAlertsCount, onOpenAdvisory, onOpenReport, toggleSidebar }) {
+            const [time, setTime] = useState(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }));
+            const [showDrawer, setShowDrawer] = useState(false);
 
-                <a href="#disease-map" class="nav-item" data-view="disease-map" id="nav-disease-map">
-                    <div class="nav-item-content">
-                        <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon><line x1="8" y1="2" x2="8" y2="18"></line><line x1="16" y1="6" x2="16" y2="22"></line></svg>
-                        <span>Disease Map</span>
-                    </div>
-                    <span class="nav-badge">9 Sites</span>
-                </a>
+            useEffect(() => {
+                const t = setInterval(() => setTime(new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })), 1000);
+                return () => clearInterval(t);
+            }, []);
 
-                <a href="#outbreaks" class="nav-item" data-view="outbreaks" id="nav-outbreaks">
-                    <div class="nav-item-content">
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                        <span>Outbreaks</span>
-                    </div>
-                    <span class="nav-badge">8 Active</span>
-                </a>
-
-                <a href="#containment" class="nav-item" data-view="containment" id="nav-containment">
-                    <div class="nav-item-content">
-                        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                        <span>Containment</span>
-                    </div>
-                </a>
-
-                <a href="#vaccination" class="nav-item" data-view="vaccination" id="nav-vaccination">
-                    <div class="nav-item-content">
-                        <svg viewBox="0 0 24 24"><path d="m18 2 4 4-2 2-4-4 2-2Z"></path><path d="m14 6-9.5 9.5a2.12 2.12 0 1 0 3 3L17 9"></path><path d="m2 22 5-5"></path></svg>
-                        <span>Vaccination</span>
-                    </div>
-                    <span class="nav-badge badge-green">81.7%</span>
-                </a>
-
-                <a href="#resources" class="nav-item" data-view="resources" id="nav-resources">
-                    <div class="nav-item-content">
-                        <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
-                        <span>Resources</span>
-                    </div>
-                </a>
-
-                <div class="nav-section-title" style="margin-top:10px;">Executive & Governance</div>
-
-                <a href="#reports" class="nav-item" data-view="reports" id="nav-reports">
-                    <div class="nav-item-content">
-                        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                        <span>Reports</span>
-                    </div>
-                </a>
-
-                <a href="#alerts" class="nav-item" data-view="alerts" id="nav-alerts">
-                    <div class="nav-item-content">
-                        <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                        <span>Alerts</span>
-                    </div>
-                    <span class="nav-badge" id="sidebarAlertBadge">4</span>
-                </a>
-
-                <a href="#settings" class="nav-item" data-view="settings" id="nav-settings">
-                    <div class="nav-item-content">
-                        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                        <span>Settings</span>
-                    </div>
-                </a>
-            </nav>
-
-            <!-- Bottom System Status -->
-            <div class="sidebar-footer">
-                <div class="system-status-box">
-                    <div class="status-pulse-dot" aria-hidden="true"></div>
-                    <div class="status-details">
-                        <div class="status-title">All systems operational</div>
-                        <div class="status-meta">NIC Node 07 (MH) • 22ms</div>
-                    </div>
-                </div>
-            </div>
-        </aside>
-
-        <!-- =================================================================
-             MAIN CONTENT WRAPPER
-             ================================================================= -->
-        <div class="main-wrapper">
-            <!-- MAIN HEADER -->
-            <header class="main-header">
-                <div class="header-left">
-                    <div class="header-title-row">
-                        <button class="mobile-sidebar-toggle" id="mobileSidebarToggle" aria-label="Toggle Sidebar">
-                            <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" fill="none"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+            return (
+                <header className="main-header">
+                    <div className="header-left">
+                        <button className="mobile-sidebar-toggle" onClick={toggleSidebar}>
+                            <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" strokeWidth="2" fill="none"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
                         </button>
-                        <h1 class="header-title">Government Livestock Health Command Center</h1>
-                        <span class="gov-emblem-badge">🇮🇳 DAH / GOVT. OF MAHARASHTRA</span>
-                    </div>
-                    <div class="header-meta-row">
-                        <span class="header-meta-item">
-                            District: <strong id="headerCurrentDistrict">Pune</strong>
-                        </span>
-                        <span class="separator">|</span>
-                        <span class="header-meta-item">
-                            State: <strong>Maharashtra</strong>
-                        </span>
-                        <span class="separator">|</span>
-                        <span class="header-meta-item">
-                            Last Updated: <strong id="headerLiveTimestamp">25 Aug 2026, 09:00 AM</strong>
-                        </span>
-                    </div>
-                </div>
-
-                <div class="header-right">
-                    <!-- Global Search Input -->
-                    <div class="header-search-wrapper">
-                        <svg class="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-                        <input type="text" class="header-search-input" id="headerSearchInput" placeholder="Search disease, district, ID..." aria-label="Search outbreaks and districts">
-                    </div>
-
-                    <!-- Focus District Switcher -->
-                    <select id="headerDistrictSelect" class="filter-select" aria-label="Select Focus District" style="height:36px;">
-                        <option value="ALL">All Maharashtra Districts</option>
-                        <option value="Pune" selected>Pune (HQ & Polyclinic)</option>
-                        <option value="Ahmednagar">Ahmednagar</option>
-                        <option value="Nashik">Nashik</option>
-                        <option value="Satara">Satara</option>
-                        <option value="Kolhapur">Kolhapur</option>
-                        <option value="Solapur">Solapur</option>
-                        <option value="Chh. Sambhaji Nagar">Chh. Sambhaji Nagar</option>
-                        <option value="Latur">Latur</option>
-                        <option value="Nagpur">Nagpur (Vidarbha Node)</option>
-                    </select>
-
-                    <!-- Notifications Dropdown Trigger -->
-                    <div style="position:relative;">
-                        <button class="header-action-btn" id="headerNotificationBtn" aria-label="Government Alerts Notifications">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
-                            <span class="notification-badge" id="notificationCountBadge">4</span>
-                        </button>
-
-                        <!-- Notification Drawer -->
-                        <div class="notification-drawer" id="notificationDrawer">
-                            <div class="drawer-header">
-                                <h4>Surveillance Alerts (4 New)</h4>
-                                <button class="btn btn-secondary btn-sm" id="drawerMarkAllReadBtn" style="height:24px; font-size:10.5px; padding:0 6px;">Mark Read</button>
+                        <div className="header-title-container">
+                            <div className="header-title-row">
+                                <h1 className="header-title">National Animal Disease Surveillance Network</h1>
+                                <span className="gov-emblem-badge">🇮🇳 DAH / GOVT. OF MAHARASHTRA</span>
                             </div>
-                            <div class="drawer-body">
-                                <div style="padding:12px; border-bottom:1px solid #e2e8f0; background:#fef2f2;">
-                                    <div style="font-size:11px; font-weight:700; color:#dc2626;">CRITICAL ALERT • 12m ago</div>
-                                    <div style="font-size:12px; font-weight:600; color:#0f172a; margin-top:2px;">New LSD cluster detected in Coimbatore (Pollachi)</div>
-                                    <div style="font-size:11px; color:#475569; margin-top:2px;">8 acute cases in dairy crossbreds. 5km ring vaccination dispatched.</div>
-                                </div>
-                                <div style="padding:12px; border-bottom:1px solid #e2e8f0; background:#fff7ed;">
-                                    <div style="font-size:11px; font-weight:700; color:#ea580c;">BORDER WARNING • 45m ago</div>
-                                    <div style="font-size:12px; font-weight:600; color:#0f172a; margin-top:2px;">FMD cases increased in Palakkad Border Corridor</div>
-                                    <div style="font-size:11px; color:#475569; margin-top:2px;">Walayar checkpost animal transport sanitization reinforced.</div>
-                                </div>
-                                <div style="padding:12px; border-bottom:1px solid #e2e8f0; background:#fefce8;">
-                                    <div style="font-size:11px; font-weight:700; color:#d97706;">RESOURCE ALERT • 2h ago</div>
-                                    <div style="font-size:12px; font-weight:600; color:#0f172a; margin-top:2px;">LSD vaccine stock below threshold in Central Depot</div>
-                                    <div style="font-size:11px; color:#475569; margin-top:2px;">Safety buffer at 850 doses. Requisition submitted.</div>
-                                </div>
+                            <div className="header-meta-row">
+                                <span className="header-meta-item">District: <strong>{currentDistrict || 'Pune'}</strong></span>
+                                <span className="separator">|</span>
+                                <span className="header-meta-item">State: <strong>Maharashtra</strong></span>
+                                <span className="separator">|</span>
+                                <span className="header-meta-item">Last Updated: <strong>25 Aug 2026, {time}</strong></span>
                             </div>
                         </div>
                     </div>
-
-                    <!-- Officer Profile Chip -->
-                    <div class="officer-profile-chip" title="State Animal Disease Surveillance Commissioner">
-                        <div class="officer-avatar">SR</div>
-                        <div class="officer-meta">
-                            <span class="officer-name">Dr. S. Ramanathan, IAS</span>
-                            <span class="officer-role">Surveillance Commissioner</span>
+                    <div className="header-right">
+                        <div className="header-search-wrapper">
+                            <svg className="header-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                            <input type="text" className="header-search-input" placeholder="Search disease, district, ID..." value={searchQuery} onChange={(e) => onSearchChange(e.target.value)} />
                         </div>
-                    </div>
-
-                    <!-- Online Status Badge -->
-                    <div class="live-gateway-badge" title="National Animal Disease Referral System Live Connected">
-                        <span class="gateway-dot"></span>
-                        <span>Gateway Online</span>
-                    </div>
-                </div>
-            </header>
-
-            <!-- =============================================================
-                 MAIN CONTENT BODY (CONTAINER FOR ALL 9 VIEWS)
-                 ============================================================= -->
-            <main class="content-container">
-
-                <!-- =========================================================
-                     VIEW 1: DASHBOARD (MAIN OVERVIEW)
-                     ========================================================= -->
-                <section class="view-section active" id="view-dashboard">
-                    <!-- Page Heading Area -->
-                    <div class="page-heading-area">
-                        <div class="page-heading-info">
-                            <h1>Government Disease Surveillance Overview</h1>
-                            <p>Monitor livestock health, disease outbreaks and government response activities across districts.</p>
-                        </div>
-                        <div class="page-heading-actions">
-                            <button class="btn btn-secondary btn-sm" onclick="App.openGenerateReportModal()">
-                                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                                Export Bulletin
+                        <select className="filter-select" style={{ height: '36px' }} value={currentDistrict} onChange={(e) => onDistrictChange(e.target.value)}>
+                            <option value="ALL">All Maharashtra Districts</option>
+                            <option value="Pune">Pune (HQ & Polyclinic)</option>
+                            <option value="Ahmednagar">Ahmednagar (Sangamner)</option>
+                            <option value="Satara">Satara (Karad Valley)</option>
+                            <option value="Kolhapur">Kolhapur (Shirol Milk Belt)</option>
+                            <option value="Solapur">Solapur (Pandharpur Zone)</option>
+                            <option value="Nashik">Nashik (Dindori Dairy Belt)</option>
+                            <option value="Chhatrapati Sambhajinagar">Chh. Sambhajinagar</option>
+                            <option value="Amravati">Amravati (Cotton Belt)</option>
+                            <option value="Nagpur">Nagpur (Vidarbha Node)</option>
+                        </select>
+                        <div style={{ position: 'relative' }}>
+                            <button className="header-action-btn" onClick={() => setShowDrawer(!showDrawer)}>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" width="18" height="18"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path><path d="M13.73 21a2 2 0 0 1-3.46 0"></path></svg>
+                                {unreadAlertsCount > 0 && <span className="notification-badge">{unreadAlertsCount}</span>}
                             </button>
-                            <button class="btn btn-primary btn-sm" onclick="App.openAdvisoryModal()">
-                                <svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-                                Issue Advisory
+                            {showDrawer && (
+                                <div className="notification-drawer active">
+                                    <div style={{ padding: '12px 16px', background: '#f8fafc', borderBottom: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between' }}>
+                                        <h4 style={{ fontSize: '13px', fontWeight: 700 }}>Surveillance Alerts</h4>
+                                        <button className="btn btn-secondary btn-sm" style={{ height: '24px', fontSize: '10.5px' }} onClick={() => setShowDrawer(false)}>Close</button>
+                                    </div>
+                                    <div style={{ padding: '12px', borderBottom: '1px solid #e2e8f0', background: '#fef2f2' }}>
+                                        <div style={{ fontSize: '11px', fontWeight: 700, color: '#dc2626' }}>CRITICAL ALERT • 12m ago</div>
+                                        <div style={{ fontSize: '12px', fontWeight: 600 }}>New LSD cluster detected in Pune (Baramati)</div>
+                                    </div>
+                                </div>
+                            )}
+                        </div>
+                        <div className="officer-profile-chip">
+                            <div className="officer-avatar">SR</div>
+                            <div className="officer-meta">
+                                <span className="officer-name">Dr. S. Ramanathan, IAS</span>
+                                <span className="officer-role">Surveillance Commissioner</span>
+                            </div>
+                        </div>
+                        <div className="live-gateway-badge">
+                            <span className="gateway-dot"></span>
+                            <span>Gateway Online</span>
+                        </div>
+                    </div>
+                </header>
+            );
+        }
+
+        function Sidebar({ currentView, onSelectView, isMobileOpen, unreadAlertsCount }) {
+            const nav = [
+                { id: 'dashboard', label: 'Command Center', badge: 'Live', badgeClass: 'badge-green', icon: '📊' },
+                { id: 'disease-map', label: 'Disease Map', badge: '9 Sites', icon: '🗺️' },
+                { id: 'outbreaks', label: 'Outbreaks', badge: '8 Active', icon: '⚠️' },
+                { id: 'containment', label: 'Containment', badge: '5 Zones', icon: '🛡️' },
+                { id: 'vaccination', label: 'Vaccination', badge: '81.7%', badgeClass: 'badge-green', icon: '💉' },
+                { id: 'resources', label: 'Resources', icon: '📦' },
+                { id: 'reports', label: 'Reports', icon: '📄' },
+                { id: 'alerts', label: 'Alerts & Orders', badge: unreadAlertsCount, icon: '📢' },
+                { id: 'data-sync', label: 'Data Sync', badge: 'Online', badgeClass: 'badge-green', icon: '🔄' }
+            ];
+
+            return (
+                <aside className={`sidebar ${isMobileOpen ? 'mobile-open' : ''}`} id="sidebarElement">
+                    <div className="gov-top-accent"></div>
+                    <div className="sidebar-brand">
+                        <div className="brand-icon-wrapper">🐄</div>
+                        <div className="brand-info">
+                            <div className="brand-title">VetSentinel (React)</div>
+                            <div className="brand-subtitle">Govt. of India Surveillance</div>
+                        </div>
+                    </div>
+                    <div className="sidebar-tag">
+                        <span>NADSN NODE 07</span>
+                        <span style={{ color: '#38bdf8', fontWeight: 700 }}>MAHARASHTRA</span>
+                    </div>
+                    <nav className="sidebar-nav">
+                        <div className="nav-section-title">Surveillance & Response</div>
+                        {nav.map(item => (
+                            <a
+                                key={item.id}
+                                href={`#${item.id}`}
+                                className={`nav-item ${currentView === item.id ? 'active' : ''}`}
+                                onClick={(e) => { e.preventDefault(); onSelectView(item.id); }}
+                            >
+                                <div className="nav-item-content">
+                                    <span style={{ fontSize: '15px' }}>{item.icon}</span>
+                                    <span>{item.label}</span>
+                                </div>
+                                {item.badge && <span className={`nav-badge ${item.badgeClass || ''}`}>{item.badge}</span>}
+                            </a>
+                        ))}
+                    </nav>
+                    <div className="sidebar-footer">
+                        <div className="system-status-box">
+                            <div className="status-pulse-dot"></div>
+                            <div className="status-info">
+                                <div className="status-title">All systems operational</div>
+                                <div className="status-meta">NIC Node 07 (MH) • React 18 Engine</div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+            );
+        }
+
+        function KpiGrid({ kpis }) {
+            return (
+                <div className="kpi-cards-grid">
+                    <div className="kpi-card card-critical">
+                        <div className="kpi-card-header">
+                            <span className="kpi-title">Active Outbreaks</span>
+                            <div className="kpi-icon-badge" style={{ background: '#fef2f2', color: '#dc2626' }}>🔴</div>
+                        </div>
+                        <div className="kpi-card-body">
+                            <span className="kpi-number">{kpis.activeOutbreaks}</span>
+                            <span className="kpi-unit">clusters</span>
+                        </div>
+                        <div className="kpi-card-footer">
+                            <span>3 in strict containment</span>
+                            <span className="kpi-trend trend-up">▲ +2 this week</span>
+                        </div>
+                    </div>
+                    <div className="kpi-card card-warning">
+                        <div className="kpi-card-header">
+                            <span className="kpi-title">High-Risk Districts</span>
+                            <div className="kpi-icon-badge" style={{ background: '#fff7ed', color: '#ea580c' }}>🟠</div>
+                        </div>
+                        <div className="kpi-card-body">
+                            <span className="kpi-number">{kpis.highRiskDistricts}</span>
+                            <span className="kpi-unit">zones</span>
+                        </div>
+                        <div className="kpi-card-footer">
+                            <span>Pune, Ahmednagar, Satara</span>
+                            <span className="kpi-trend trend-neutral">■ Stable</span>
+                        </div>
+                    </div>
+                    <div className="kpi-card card-attention">
+                        <div className="kpi-card-header">
+                            <span className="kpi-title">Animals Affected</span>
+                            <div className="kpi-icon-badge" style={{ background: '#fefce8', color: '#d97706' }}>🟡</div>
+                        </div>
+                        <div className="kpi-card-body">
+                            <span className="kpi-number">{kpis.animalsAffected.toLocaleString()}</span>
+                            <span className="kpi-unit">heads</span>
+                        </div>
+                        <div className="kpi-card-footer">
+                            <span>Cattle & Buffalo herds</span>
+                            <span className="kpi-trend trend-up">▲ +140 new</span>
+                        </div>
+                    </div>
+                    <div className="kpi-card card-success">
+                        <div className="kpi-card-header">
+                            <span className="kpi-title">Vaccination Coverage</span>
+                            <div className="kpi-icon-badge" style={{ background: '#ecfdf5', color: '#059669' }}>🟢</div>
+                        </div>
+                        <div className="kpi-card-body">
+                            <span className="kpi-number">{kpis.vaccinationCoverage}%</span>
+                            <span className="kpi-unit">5km ring</span>
+                        </div>
+                        <div className="kpi-card-footer">
+                            <span>18,450 / 22,580 target doses</span>
+                            <span className="kpi-trend trend-down">▲ +4.2%</span>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        function DiseaseMap({ onInspectOutbreak, minHeight = "420px" }) {
+            const [activePopup, setActivePopup] = useState(null);
+            const markers = [
+                { id: "LOC-PUN", district: "Pune", block: "Baramati", x: 34.0, y: 52.0, disease: "Lumpy Skin Disease", risk: "HIGH", confirmed_cases: 23, animals_affected: 421 },
+                { id: "LOC-AHM", district: "Ahmednagar", block: "Sangamner", x: 42.0, y: 44.0, disease: "Foot & Mouth Disease", risk: "HIGH", confirmed_cases: 18, animals_affected: 310 },
+                { id: "LOC-SAT", district: "Satara", block: "Karad Valley", x: 32.0, y: 68.0, disease: "Lumpy Skin Disease", risk: "HIGH", confirmed_cases: 14, animals_affected: 265 },
+                { id: "LOC-SOL", district: "Solapur", block: "Pandharpur", x: 48.0, y: 69.0, disease: "Anthrax Surveillance", risk: "MEDIUM", confirmed_cases: 6, animals_affected: 95 },
+                { id: "LOC-KOL", district: "Kolhapur", block: "Shirol", x: 29.0, y: 80.0, disease: "Brucellosis Dairy Cluster", risk: "MEDIUM", confirmed_cases: 9, animals_affected: 180 },
+                { id: "LOC-NAS", district: "Nashik", block: "Dindori", x: 33.0, y: 32.0, disease: "Foot & Mouth Disease", risk: "MEDIUM", confirmed_cases: 8, animals_affected: 145 },
+                { id: "LOC-CSN", district: "Chh. Sambhajinagar", block: "Paithan", x: 50.0, y: 46.0, disease: "PPR (Goat Plague)", risk: "SUSPECTED", confirmed_cases: 12, animals_affected: 220 },
+                { id: "LOC-AMR", district: "Amravati", block: "Achalpur", x: 67.0, y: 36.0, disease: "Lumpy Skin Disease", risk: "CONTROLLED", confirmed_cases: 4, animals_affected: 60 },
+                { id: "LOC-NAG", district: "Nagpur", block: "Katol", x: 82.0, y: 32.0, disease: "PPR (Goat Plague)", risk: "SUSPECTED", confirmed_cases: 7, animals_affected: 130 }
+            ];
+
+            return (
+                <div className="map-viewport" style={{ minHeight, position: 'relative' }}>
+                    <svg className="map-svg-canvas" viewBox="0 0 800 520">
+                        <g>
+                            <path className="district-polygon" d="M 140 180 L 175 170 L 190 290 L 170 380 L 145 420 L 130 350 L 135 250 Z" style={{ fill: '#f0f9ff', stroke: '#38bdf8' }} />
+                            <path className="district-polygon" d="M 175 170 L 260 120 L 370 125 L 360 210 L 250 220 L 185 220 Z" />
+                            <path className="district-polygon" d="M 190 220 L 290 210 L 345 280 L 290 350 L 205 350 L 180 280 Z" style={{ fill: '#e0f2fe', stroke: '#2563eb', strokeWidth: 2 }} />
+                            <path className="district-polygon" d="M 180 280 L 205 350 L 290 350 L 280 400 L 195 400 L 170 340 Z" />
+                            <path className="district-polygon" d="M 170 380 L 220 350 L 280 370 L 270 450 L 195 450 L 150 420 Z" style={{ fill: '#ecfdf5', stroke: '#059669' }} />
+                            <path className="district-polygon" d="M 290 320 L 380 300 L 440 370 L 360 430 L 280 370 Z" />
+                            <path className="district-polygon" d="M 360 210 L 470 190 L 520 280 L 450 360 L 345 280 Z" />
+                            <path className="district-polygon" d="M 470 140 L 590 130 L 610 240 L 510 260 L 460 200 Z" />
+                            <path className="district-polygon" d="M 590 130 L 730 110 L 760 190 L 680 270 L 600 240 Z" style={{ fill: '#fef2f2', stroke: '#f87171' }} />
+                        </g>
+                        <g>
+                            <text x="135" y="270" className="district-label" style={{ fontSize: '9px', fill: '#0284c7' }}>KONKAN</text>
+                            <text x="235" y="175" className="district-label">NASHIK</text>
+                            <text x="235" y="280" className="district-label" style={{ fontWeight: 800, fill: '#1e40af' }}>PUNE (HQ)</text>
+                            <text x="310" y="240" className="district-label">AHMEDNAGAR</text>
+                            <text x="215" y="370" className="district-label">SATARA</text>
+                            <text x="195" y="425" className="district-label">KOLHAPUR</text>
+                            <text x="345" y="375" className="district-label">SOLAPUR</text>
+                            <text x="380" y="255" className="district-label">CHH. SAMBHAJINAGAR</text>
+                            <text x="510" y="195" className="district-label">AMRAVATI</text>
+                            <text x="650" y="175" className="district-label">NAGPUR</text>
+                        </g>
+                    </svg>
+
+                    <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+                        {markers.map(m => (
+                            <div
+                                key={m.id}
+                                className={`map-marker-pin ${m.risk === 'HIGH' ? 'high-risk' : m.risk === 'MEDIUM' ? 'medium-risk' : 'suspected-risk'}`}
+                                style={{ left: `${m.x}%`, top: `${m.y}%`, pointerEvents: 'auto' }}
+                                onClick={() => setActivePopup(m)}
+                            >
+                                <div className="marker-pulse-ring"></div>
+                                <div className="marker-core"></div>
+                            </div>
+                        ))}
+                    </div>
+
+                    {activePopup && (
+                        <div className="map-popup-card active" style={{ left: `${Math.min(activePopup.x * 6 + 10, 480)}px`, top: `${Math.min(activePopup.y * 3.5, 200)}px` }}>
+                            <div className="popup-header">
+                                <div>
+                                    <div className="popup-disease-title">{activePopup.disease}</div>
+                                    <div className="popup-district-sub">{activePopup.district} • {activePopup.block}</div>
+                                </div>
+                                <button className="popup-close-btn" onClick={() => setActivePopup(null)}>✕</button>
+                            </div>
+                            <div className="popup-grid">
+                                <div className="popup-grid-item"><div className="popup-item-label">Confirmed</div><div className="popup-item-val" style={{ color: 'var(--risk-critical)' }}>{activePopup.confirmed_cases}</div></div>
+                                <div className="popup-grid-item"><div className="popup-item-label">Affected Animals</div><div className="popup-item-val">{activePopup.animals_affected}</div></div>
+                            </div>
+                            <button className="btn btn-primary btn-sm" style={{ width: '100%', marginTop: '6px' }} onClick={() => { if (onInspectOutbreak) onInspectOutbreak(activePopup); setActivePopup(null); }}>
+                                View Outbreak Dossier
                             </button>
                         </div>
-                    </div>
+                    )}
+                </div>
+            );
+        }
 
-                    <!-- KPI CARDS (4 Large Cards) -->
-                    <div class="kpi-cards-grid">
-                        <!-- Card 1: Active Outbreaks -->
-                        <div class="kpi-card card-critical" id="kpiActiveOutbreaks">
-                            <div class="kpi-card-header">
-                                <span class="kpi-title">Active Outbreaks</span>
-                                <div class="kpi-icon-badge" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                                </div>
-                            </div>
-                            <div class="kpi-card-body">
-                                <span class="kpi-number">12</span>
-                                <span class="kpi-unit">clusters</span>
-                            </div>
-                            <div class="kpi-card-footer">
-                                <span>3 in strict containment</span>
-                                <span class="kpi-trend trend-up">▲ +2 this week</span>
-                            </div>
-                        </div>
+        // --- MAIN APP CONTAINER ---
+        function App() {
+            const [currentView, setCurrentView] = useState('dashboard');
+            const [isMobileOpen, setIsMobileOpen] = useState(false);
+            const [currentDistrict, setCurrentDistrict] = useState('ALL');
+            const [searchQuery, setSearchQuery] = useState('');
+            const [toast, setToast] = useState(null);
+            const [selectedOutbreak, setSelectedOutbreak] = useState(null);
+            const [isAdvisoryModal, setIsAdvisoryModal] = useState(false);
+            const [isVaccineModal, setIsVaccineModal] = useState(false);
+            const [isReportModal, setIsReportModal] = useState(false);
 
-                        <!-- Card 2: High-Risk Districts -->
-                        <div class="kpi-card card-warning" id="kpiHighRiskDistricts">
-                            <div class="kpi-card-header">
-                                <span class="kpi-title">High-Risk Districts</span>
-                                <div class="kpi-icon-badge" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none"><polygon points="12 2 2 7 12 12 22 7 12 2"></polygon><polyline points="2 17 12 22 22 17"></polyline><polyline points="2 12 12 17 22 12"></polyline></svg>
-                                </div>
-                            </div>
-                            <div class="kpi-card-body">
-                                <span class="kpi-number">5</span>
-                                <span class="kpi-unit">districts</span>
-                            </div>
-                            <div class="kpi-card-footer">
-                                <span>CBE, ERD, SLM, TPR, MDU</span>
-                                <span class="kpi-trend trend-neutral">Level 3/4 Alert</span>
-                            </div>
-                        </div>
+            const [kpis, setKpis] = useState({
+                activeOutbreaks: 8,
+                highRiskDistricts: 4,
+                animalsAffected: 2067,
+                vaccinationCoverage: 81.7
+            });
 
-                        <!-- Card 3: Animals Affected -->
-                        <div class="kpi-card card-attention" id="kpiAnimalsAffected">
-                            <div class="kpi-card-header">
-                                <span class="kpi-title">Animals Affected</span>
-                                <div class="kpi-icon-badge" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                                </div>
-                            </div>
-                            <div class="kpi-card-body">
-                                <span class="kpi-number">2,431</span>
-                                <span class="kpi-unit">heads</span>
-                            </div>
-                            <div class="kpi-card-footer">
-                                <span>Cattle: 1,820 | Buffalo: 410</span>
-                                <span class="kpi-trend trend-up">▲ +184 in 48h</span>
-                            </div>
-                        </div>
+            const showToast = (msg) => {
+                setToast(msg);
+                setTimeout(() => setToast(null), 3500);
+            };
 
-                        <!-- Card 4: Vaccination Coverage -->
-                        <div class="kpi-card card-success" id="kpiVaccinationCoverage">
-                            <div class="kpi-card-header">
-                                <span class="kpi-title">Vaccination Coverage</span>
-                                <div class="kpi-icon-badge" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none"><path d="m18 2 4 4-2 2-4-4 2-2Z"></path><path d="m14 6-9.5 9.5a2.12 2.12 0 1 0 3 3L17 9"></path><path d="m2 22 5-5"></path></svg>
-                                </div>
-                            </div>
-                            <div class="kpi-card-body">
-                                <span class="kpi-number">74%</span>
-                                <span class="kpi-unit">ring coverage</span>
-                            </div>
-                            <div class="kpi-card-footer">
-                                <span>Target: 85% by Q3</span>
-                                <span class="kpi-trend trend-down">▲ +6.8% this mo.</span>
-                            </div>
-                        </div>
-                    </div>
+            const outbreaksList = [
+                { id: "OB-021", disease: "Lumpy Skin Disease", district: "Pune", block: "Baramati", cases: 23, animals_affected: 421, risk: "HIGH", status: "ACTIVE" },
+                { id: "OB-022", disease: "Foot & Mouth Disease", district: "Ahmednagar", block: "Sangamner", cases: 18, animals_affected: 310, risk: "HIGH", status: "ACTIVE" },
+                { id: "OB-023", disease: "Lumpy Skin Disease", district: "Satara", block: "Karad", cases: 14, animals_affected: 265, risk: "HIGH", status: "ACTIVE" },
+                { id: "OB-024", disease: "Anthrax Surveillance", district: "Solapur", block: "Pandharpur", cases: 6, animals_affected: 95, risk: "MEDIUM", status: "ACTIVE" },
+                { id: "OB-025", disease: "Brucellosis Dairy Cluster", district: "Kolhapur", block: "Shirol", cases: 9, animals_affected: 180, risk: "MEDIUM", status: "CONTROLLED" }
+            ];
 
-                    <!-- Secondary Statistics Bar -->
-                    <div class="secondary-stats-bar">
-                        <div class="sec-stat-item">
-                            <div class="sec-stat-icon" style="background:#fee2e2; color:#dc2626;">🔴</div>
-                            <div class="sec-stat-content">
-                                <span class="sec-stat-label">Confirmed Cases</span>
-                                <span class="sec-stat-value" style="color:var(--risk-critical);">128</span>
-                            </div>
-                        </div>
-                        <div class="sec-stat-item">
-                            <div class="sec-stat-icon" style="background:#fef3c7; color:#d97706;">🟡</div>
-                            <div class="sec-stat-content">
-                                <span class="sec-stat-label">Suspected Cases</span>
-                                <span class="sec-stat-value" style="color:var(--risk-attention);">47</span>
-                            </div>
-                        </div>
-                        <div class="sec-stat-item">
-                            <div class="sec-stat-icon" style="background:#e0f2fe; color:#0284c7;">💉</div>
-                            <div class="sec-stat-content">
-                                <span class="sec-stat-label">Vaccines Required</span>
-                                <span class="sec-stat-value" id="secStatVaccinesRequired" style="color:#0284c7;">450 doses</span>
-                            </div>
-                        </div>
-                        <div class="sec-stat-item">
-                            <div class="sec-stat-icon" style="background:#f1f5f9; color:#475569;">📋</div>
-                            <div class="sec-stat-content">
-                                <span class="sec-stat-label">Pending Actions</span>
-                                <span class="sec-stat-value" id="secStatPendingActions" style="color:var(--text-primary);">13</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Prominent ACTION REQUIRED Section -->
-                    <div class="action-required-container">
-                        <div class="action-header-bar">
-                            <div class="action-title-group">
-                                <h2>Action Required</h2>
-                                <span class="urgent-badge-count">4 Urgent Directives</span>
-                            </div>
-                            <span style="font-size:11px; font-weight:600; color:#7f1d1d;">State Command Escalation Active</span>
-                        </div>
-                        <div class="action-items-list" id="actionRequiredItemsContainer">
-                            <!-- Populated dynamically via app.js -->
-                        </div>
-                    </div>
-
-                    <!-- LIVE DISEASE SURVEILLANCE MAP & RESPONSE STATUS (2-Col Layout) -->
-                    <div class="dashboard-main-grid">
-                        <!-- Left Column: Map Component -->
-                        <div class="card-panel">
-                            <div class="card-panel-header">
-                                <div class="panel-title-group">
-                                    <h2>Live Disease Surveillance</h2>
-                                    <p>Geographic distribution of verified livestock disease cases across Western & Central Tamil Nadu</p>
-                                </div>
-                                <div class="panel-actions">
-                                    <button class="btn btn-secondary btn-sm" onclick="App.switchView('disease-map')">
-                                        Expand GIS View ↗
-                                    </button>
-                                </div>
-                            </div>
-                            <div class="card-panel-body" style="padding:0;">
-                                <div id="dashboardDiseaseMap"></div>
-                            </div>
-                        </div>
-
-                        <!-- Right Column: Government Response Status & Recent Alerts -->
-                        <div style="display:flex; flex-direction:column; gap:20px;">
-                            <!-- Government Response Status Progress Indicators -->
-                            <div class="card-panel">
-                                <div class="card-panel-header">
-                                    <div class="panel-title-group">
-                                        <h3>Government Response Status</h3>
-                                        <p>Field deployment & ring containment benchmarks</p>
+            return (
+                <div className="app-layout">
+                    <div className="gov-top-accent"></div>
+                    <Sidebar
+                        currentView={currentView}
+                        onSelectView={(v) => { setCurrentView(v); setIsMobileOpen(false); }}
+                        isMobileOpen={isMobileOpen}
+                        unreadAlertsCount={4}
+                    />
+                    <div className="main-wrapper">
+                        <Header
+                            currentDistrict={currentDistrict}
+                            onDistrictChange={setCurrentDistrict}
+                            searchQuery={searchQuery}
+                            onSearchChange={setSearchQuery}
+                            unreadAlertsCount={4}
+                            onOpenAdvisory={() => setIsAdvisoryModal(true)}
+                            onOpenReport={() => setIsReportModal(true)}
+                            toggleSidebar={() => setIsMobileOpen(!isMobileOpen)}
+                        />
+                        <main className="content-container">
+                            {currentView === 'dashboard' && (
+                                <section className="view-section active">
+                                    <div className="page-heading-area">
+                                        <div className="page-heading-info">
+                                            <h1>Government Disease Surveillance Overview (React 18 Engine)</h1>
+                                            <p>Monitor livestock health, disease outbreaks and government response activities across districts.</p>
+                                        </div>
+                                        <div className="page-heading-actions">
+                                            <button className="btn btn-secondary btn-sm" onClick={() => setIsReportModal(true)}>Export Bulletin</button>
+                                            <button className="btn btn-primary btn-sm" onClick={() => setIsAdvisoryModal(true)}>Issue Advisory</button>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="card-panel-body">
-                                    <div class="response-status-list" id="govResponseProgressContainer">
-                                        <!-- Populated dynamically -->
+
+                                    <KpiGrid kpis={kpis} />
+
+                                    <div className="action-required-container">
+                                        <div className="action-header-bar">
+                                            <div className="action-title-group">
+                                                <h2>Action Required</h2>
+                                                <span className="urgent-badge-count">4 Urgent Directives</span>
+                                            </div>
+                                            <span style={{ fontSize: '11px', fontWeight: 600, color: '#7f1d1d' }}>State Command Escalation Active</span>
+                                        </div>
+                                        <div className="action-items-list">
+                                            <div className="action-item-row">
+                                                <div className="action-item-left">
+                                                    <div className="action-severity-bullet critical"></div>
+                                                    <div>
+                                                        <div className="action-item-headline">
+                                                            <span>LSD Ring Vaccination Gap in Baramati Block (Pune)</span>
+                                                            <span className="badge badge-critical" style={{ fontSize: '9px' }}>CRITICAL</span>
+                                                        </div>
+                                                        <div className="action-item-desc">450 dairy cattle within 3km of primary cluster un-inoculated.</div>
+                                                    </div>
+                                                </div>
+                                                <button className="btn btn-primary btn-sm" onClick={() => setIsVaccineModal(true)}>Dispatch Cold Chain Vaccines →</button>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                            </div>
 
-                            <!-- Recent Government Alerts -->
-                            <div class="card-panel">
-                                <div class="card-panel-header">
-                                    <div class="panel-title-group">
-                                        <h3>Recent Government Alerts</h3>
-                                        <p>Directives and telemetry warnings from field cells</p>
+                                    <div className="dashboard-main-grid">
+                                        <div className="card-panel">
+                                            <div className="card-panel-header">
+                                                <div className="panel-title-group">
+                                                    <h2>Live Disease Surveillance Map (React SVG)</h2>
+                                                    <p>Geographic distribution of verified livestock disease cases across Maharashtra</p>
+                                                </div>
+                                                <button className="btn btn-secondary btn-sm" onClick={() => setCurrentView('disease-map')}>Expand Map ↗</button>
+                                            </div>
+                                            <div className="card-panel-body" style={{ padding: 0 }}>
+                                                <DiseaseMap onInspectOutbreak={(o) => setSelectedOutbreak(o)} />
+                                            </div>
+                                        </div>
+
+                                        <div className="card-panel" style={{ justifyContent: 'space-between' }}>
+                                            <div className="card-panel-header">
+                                                <div className="panel-title-group">
+                                                    <h3>Quick Actions</h3>
+                                                    <p>Operational shortcuts</p>
+                                                </div>
+                                            </div>
+                                            <div className="card-panel-body" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', padding: '18px' }}>
+                                                <button className="btn-quick" onClick={() => setCurrentView('disease-map')}>🗺️ View Disease Map</button>
+                                                <button className="btn-quick" onClick={() => setCurrentView('outbreaks')}>⚠️ Manage Outbreaks</button>
+                                                <button className="btn-quick" onClick={() => setIsVaccineModal(true)}>💉 Plan Vaccination</button>
+                                                <button className="btn-quick" onClick={() => setCurrentView('resources')}>📦 Manage Resources</button>
+                                                <button className="btn-quick" onClick={() => setIsAdvisoryModal(true)}>📢 Create Advisory</button>
+                                                <button className="btn-quick" onClick={() => setIsReportModal(true)}>📄 Generate Report</button>
+                                            </div>
+                                        </div>
                                     </div>
-                                </div>
-                                <div class="card-panel-body" style="padding:14px 18px;">
-                                    <div class="recent-alerts-feed" id="recentAlertsFeedContainer">
-                                        <!-- Populated dynamically -->
+
+                                    <div className="card-panel">
+                                        <div className="card-panel-header">
+                                            <div className="panel-title-group">
+                                                <h2>Active Outbreaks Registry</h2>
+                                            </div>
+                                            <button className="btn btn-secondary btn-sm" onClick={() => setCurrentView('outbreaks')}>View All →</button>
+                                        </div>
+                                        <div className="card-panel-body" style={{ padding: 0 }}>
+                                            <div className="data-table-wrapper">
+                                                <table className="gov-data-table">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>ID</th>
+                                                            <th>Disease</th>
+                                                            <th>District / Block</th>
+                                                            <th>Cases</th>
+                                                            <th>Animals</th>
+                                                            <th>Risk</th>
+                                                            <th>Status</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        {outbreaksList.map(o => (
+                                                            <tr key={o.id} onClick={() => setSelectedOutbreak(o)}>
+                                                                <td><span className="outbreak-id-badge">{o.id}</span></td>
+                                                                <td className="disease-cell">{o.disease}</td>
+                                                                <td>{o.district} ({o.block})</td>
+                                                                <td><strong style={{ color: 'var(--risk-critical)' }}>{o.cases}</strong></td>
+                                                                <td>{o.animals_affected}</td>
+                                                                <td><span className={`badge badge-${o.risk === 'HIGH' ? 'critical' : 'warning'}`}>{o.risk}</span></td>
+                                                                <td><span className="badge badge-active">{o.status}</span></td>
+                                                            </tr>
+                                                        ))}
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
                                     </div>
+                                </section>
+                            )}
+
+                            {currentView === 'disease-map' && (
+                                <section className="view-section active">
+                                    <div className="page-heading-area">
+                                        <div className="page-heading-info"><h1>Expanded GIS Surveillance Map</h1></div>
+                                        <button className="btn btn-secondary btn-sm" onClick={() => setCurrentView('dashboard')}>← Return</button>
+                                    </div>
+                                    <div className="card-panel"><div className="card-panel-body" style={{ padding: 0 }}><DiseaseMap onInspectOutbreak={(o) => setSelectedOutbreak(o)} minHeight="580px" /></div></div>
+                                </section>
+                            )}
+
+                            {currentView === 'outbreaks' && (
+                                <section className="view-section active">
+                                    <div className="page-heading-area">
+                                        <div className="page-heading-info"><h1>Outbreaks Case Dossier</h1></div>
+                                    </div>
+                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                                        {outbreaksList.map(o => (
+                                            <div key={o.id} className="card-panel" style={{ cursor: 'pointer' }} onClick={() => setSelectedOutbreak(o)}>
+                                                <div className="card-panel-header"><div><strong>{o.id}</strong> — {o.disease} ({o.district})</div><span className="badge badge-critical">{o.risk}</span></div>
+                                                <div className="card-panel-body" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', fontSize: '12px' }}><div>Cases: <strong>{o.cases}</strong></div><div>Animals: <strong>{o.animals_affected}</strong></div><div>Status: <strong>{o.status}</strong></div></div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </section>
+                            )}
+
+                            {currentView === 'containment' && (
+                                <section className="view-section active">
+                                    <div className="page-heading-area"><div className="page-heading-info"><h1>Ring Containment Perimeter</h1></div></div>
+                                    <div className="card-panel"><div className="card-panel-header"><h3>Pune Cluster (CZ-01)</h3><span className="badge badge-critical">STRICT</span></div><div className="card-panel-body" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}><div style={{ background: '#fef2f2', padding: '10px' }}>🔴 1km Infected Zone</div><div style={{ background: '#fff7ed', padding: '10px' }}>🟠 5km Surveillance Zone</div><div style={{ background: '#f0fdf4', padding: '10px' }}>🟢 10km Buffer Zone</div></div></div>
+                                </section>
+                            )}
+
+                            {currentView === 'vaccination' && (
+                                <section className="view-section active">
+                                    <div className="page-heading-area"><div className="page-heading-info"><h1>Ring Vaccination Drives</h1></div><button className="btn btn-primary btn-sm" onClick={() => setIsVaccineModal(true)}>+ Requisition</button></div>
+                                    <div className="card-panel"><div className="card-panel-header"><strong>VAC-PUN-01</strong> — LSD Ring Coverage</div><div className="card-panel-body"><div>8,450 / 10,000 doses (84.5%)</div><div className="gov-progress-track"><div className="gov-progress-fill" style={{ width: '84.5%' }}></div></div></div></div>
+                                </section>
+                            )}
+
+                            {currentView === 'resources' && (
+                                <section className="view-section active">
+                                    <div className="page-heading-area"><div className="page-heading-info"><h1>Logistics & Vaccines</h1></div></div>
+                                    <div className="card-panel"><div className="card-panel-body"><p>LSD Heterologous Goat Pox Stock: <strong>14,500 doses</strong> (Cold Storage: 3.8°C)</p></div></div>
+                                </section>
+                            )}
+
+                            {currentView === 'reports' && (
+                                <section className="view-section active">
+                                    <div className="page-heading-area"><div className="page-heading-info"><h1>Official Epidemiological Bulletins</h1></div><button className="btn btn-primary btn-sm" onClick={() => setIsReportModal(true)}>+ Generate</button></div>
+                                    <div className="card-panel"><div className="card-panel-header"><div><strong>State Epidemiological Bulletin - Week 34</strong></div><button className="btn btn-secondary btn-sm" onClick={() => showToast('Report PDF Generated')}>Download PDF</button></div></div>
+                                </section>
+                            )}
+
+                            {currentView === 'alerts' && (
+                                <section className="view-section active">
+                                    <div className="page-heading-area"><div className="page-heading-info"><h1>Early Warning Broadcasts</h1></div><button className="btn btn-primary btn-sm" onClick={() => setIsAdvisoryModal(true)}>+ Issue</button></div>
+                                    <div className="card-panel"><div className="card-panel-header"><span className="badge badge-critical">CRITICAL ORDER</span><strong>Baramati Movement Restriction</strong></div><div className="card-panel-body"><p>Statutory livestock movement ban in 10km perimeter.</p></div></div>
+                                </section>
+                            )}
+
+                            {currentView === 'data-sync' && (
+                                <section className="view-section active">
+                                    <div className="page-heading-area"><div className="page-heading-info"><h1>NADRS II & INAPH Gateway</h1></div><button className="btn btn-primary btn-sm" onClick={() => showToast('NADRS Gateway Synced: Ingested 5 records.')}>🔄 Force Sync</button></div>
+                                    <div className="card-panel"><div className="card-panel-body"><p>Central Node: NIC-DAHD-MH-07 (Connected)</p></div></div>
+                                </section>
+                            )}
+
+                            <footer className="bottom-system-status-bar">
+                                <div className="bottom-status-left"><span>● Govt. Surveillance Node active: DAHD-MH-PUNE-01 (React 18)</span></div>
+                                <div className="bottom-status-right"><span>NADRS II: SYNCHRONIZED</span><span>API LATENCY: 22ms</span></div>
+                            </footer>
+                        </main>
+                    </div>
+
+                    {selectedOutbreak && (
+                        <div className="modal-overlay active">
+                            <div className="modal-dialog">
+                                <div className="modal-header"><h3>Epidemiological Outbreak Dossier</h3><button className="modal-close-btn" onClick={() => setSelectedOutbreak(null)}>✕</button></div>
+                                <div className="modal-body">
+                                    <p>Outbreak: <strong>{selectedOutbreak.id}</strong> ({selectedOutbreak.disease})</p>
+                                    <p>District: <strong>{selectedOutbreak.district}</strong></p>
+                                    <p>Confirmed Cases: <strong style={{ color: 'var(--risk-critical)' }}>{selectedOutbreak.cases}</strong></p>
+                                    <p>Animals Affected: <strong>{selectedOutbreak.animals_affected}</strong></p>
                                 </div>
+                                <div className="modal-footer"><button className="btn btn-secondary" onClick={() => setSelectedOutbreak(null)}>Close</button></div>
                             </div>
                         </div>
-                    </div>
+                    )}
 
-                    <!-- DISEASE TREND & ACTIVE OUTBREAKS (2-Col / Bottom Section) -->
-                    <div class="dashboard-main-grid">
-                        <!-- Disease Trend Chart -->
-                        <div class="card-panel">
-                            <div class="card-panel-header">
-                                <div class="panel-title-group">
-                                    <h2>Disease Trend</h2>
-                                    <p>Livestock disease cases reported over the last 7 days</p>
-                                </div>
-                                <div class="panel-actions">
-                                    <span class="badge badge-monitoring">Real-time RT-PCR Sync</span>
-                                </div>
-                            </div>
-                            <div class="card-panel-body">
-                                <div id="diseaseTrendChartContainer"></div>
+                    {isAdvisoryModal && (
+                        <div className="modal-overlay active">
+                            <div className="modal-dialog">
+                                <div className="modal-header"><h3>Publish Statutory Advisory</h3><button className="modal-close-btn" onClick={() => setIsAdvisoryModal(false)}>✕</button></div>
+                                <div className="modal-body"><input type="text" className="form-input" defaultValue="Movement restriction in active clusters" /></div>
+                                <div className="modal-footer"><button className="btn btn-primary" onClick={() => { showToast('Statutory Advisory Broadcasted.'); setIsAdvisoryModal(false); }}>Broadcast Order</button></div>
                             </div>
                         </div>
+                    )}
 
-                        <!-- Quick Actions Panel -->
-                        <div class="card-panel" style="justify-content:space-between;">
-                            <div class="card-panel-header">
-                                <div class="panel-title-group">
-                                    <h3>Surveillance Quick Actions</h3>
-                                    <p>Standard operating procedure shortcuts</p>
-                                </div>
-                            </div>
-                            <div class="card-panel-body" style="display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:18px;">
-                                <button class="btn-quick" data-quick-action="view-map">
-                                    <svg viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"></polygon></svg>
-                                    View Disease Map
-                                </button>
-                                <button class="btn-quick" data-quick-action="manage-outbreaks">
-                                    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
-                                    Manage Outbreaks
-                                </button>
-                                <button class="btn-quick" data-quick-action="plan-vaccination">
-                                    <svg viewBox="0 0 24 24"><path d="m18 2 4 4-2 2-4-4 2-2Z"></path><path d="m14 6-9.5 9.5a2.12 2.12 0 1 0 3 3L17 9"></path></svg>
-                                    Plan Vaccination
-                                </button>
-                                <button class="btn-quick" data-quick-action="manage-resources">
-                                    <svg viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path></svg>
-                                    Manage Resources
-                                </button>
-                                <button class="btn-quick" data-quick-action="create-advisory">
-                                    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path></svg>
-                                    Create Advisory
-                                </button>
-                                <button class="btn-quick" data-quick-action="generate-report">
-                                    <svg viewBox="0 0 24 24"><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                                    Generate Report
-                                </button>
+                    {isVaccineModal && (
+                        <div className="modal-overlay active">
+                            <div className="modal-dialog">
+                                <div className="modal-header"><h3>Cold-Chain Vaccine Requisition</h3><button className="modal-close-btn" onClick={() => setIsVaccineModal(false)}>✕</button></div>
+                                <div className="modal-body"><input type="number" className="form-input" defaultValue="450" /></div>
+                                <div className="modal-footer"><button className="btn btn-primary" onClick={() => { showToast('Vaccine Cold Chain Dispatch Order Approved.'); setIsVaccineModal(false); }}>Approve & Dispatch</button></div>
                             </div>
                         </div>
-                    </div>
+                    )}
 
-                    <!-- ACTIVE OUTBREAKS TABLE -->
-                    <div class="card-panel">
-                        <div class="card-panel-header">
-                            <div class="panel-title-group">
-                                <h2>Active Outbreaks</h2>
-                                <p>Verified disease clusters requiring executive monitoring and resource allocation</p>
-                            </div>
-                            <div class="panel-actions">
-                                <input type="text" id="outbreakTableSearchInput" class="filter-select" placeholder="Filter outbreaks..." style="height:32px; width:180px;">
-                                <button class="btn btn-secondary btn-sm" onclick="App.switchView('outbreaks')">
-                                    View All Outbreaks →
-                                </button>
+                    {isReportModal && (
+                        <div className="modal-overlay active">
+                            <div className="modal-dialog">
+                                <div className="modal-header"><h3>Generate Surveillance Bulletin</h3><button className="modal-close-btn" onClick={() => setIsReportModal(false)}>✕</button></div>
+                                <div className="modal-body"><p>Export weekly state disease summary as PDF.</p></div>
+                                <div className="modal-footer"><button className="btn btn-primary" onClick={() => { showToast('Official Bulletin PDF Generated.'); setIsReportModal(false); }}>Download PDF</button></div>
                             </div>
                         </div>
-                        <div class="card-panel-body" style="padding:0;">
-                            <div class="data-table-wrapper">
-                                <table class="gov-data-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Outbreak ID</th>
-                                            <th>Disease</th>
-                                            <th>State</th>
-                                            <th>District / Block</th>
-                                            <th>Cases (Confirmed/Susp.)</th>
-                                            <th>Animals Affected</th>
-                                            <th>Risk</th>
-                                            <th>Status</th>
-                                            <th>Action</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="activeOutbreaksTableBody">
-                                        <!-- Populated dynamically via app.js -->
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
+                    )}
 
-                    <!-- BOTTOM STATUS -->
-                    <footer class="bottom-system-status-bar">
-                        <div class="bottom-status-left">
-                            <span>🏛️ Government Livestock Disease Surveillance System</span>
-                            <span class="badge badge-controlled" style="font-size:10px;">Operational</span>
-                        </div>
-                        <div class="bottom-status-right">
-                            <span>Last synchronized: <strong>24 Aug 2026, 12:42 PM</strong></span>
-                            <span>Node: <strong>TN-NIC-SRV-04</strong></span>
-                            <span>Surveillance Hotline: <strong>1800-425-5867</strong></span>
-                        </div>
-                    </footer>
-                </section>
-
-                <!-- =========================================================
-                     VIEW 2: DISEASE MAP (EXPANDED GIS SURVEILLANCE)
-                     ========================================================= -->
-                <section class="view-section" id="view-disease-map">
-                    <div class="page-heading-area">
-                        <div class="page-heading-info">
-                            <h1>Geographic GIS Disease Surveillance Suite</h1>
-                            <p>Full-screen interactive spatial epidemiology map with containment rings, risk zoning, and cluster inspection.</p>
-                        </div>
-                        <div class="page-heading-actions">
-                            <button class="btn btn-secondary btn-sm" onclick="App.switchView('dashboard')">← Return to Dashboard</button>
-                        </div>
-                    </div>
-
-                    <div class="card-panel">
-                        <div class="card-panel-body" style="padding:0;">
-                            <div id="fullGisMapContainer" style="min-height:550px;"></div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- =========================================================
-                     VIEW 3: OUTBREAKS (COMPREHENSIVE CASE REGISTRY)
-                     ========================================================= -->
-                <section class="view-section" id="view-outbreaks">
-                    <div class="page-heading-area">
-                        <div class="page-heading-info">
-                            <h1>Outbreak Management Registry</h1>
-                            <p>Comprehensive register of active, contained, and resolved livestock epidemiological events.</p>
-                        </div>
-                    </div>
-
-                    <div id="fullOutbreaksListContainer">
-                        <!-- Populated dynamically -->
-                    </div>
-                </section>
-
-                <!-- =========================================================
-                     VIEW 4: CONTAINMENT (BIO-SECURITY & BUFFER ZONES)
-                     ========================================================= -->
-                <section class="view-section" id="view-containment">
-                    <div class="page-heading-area">
-                        <div class="page-heading-info">
-                            <h1>Containment & Bio-Security Zones</h1>
-                            <p>Monitor 1km infected zones, 5km surveillance rings, check-post barricades, and livestock transit bans.</p>
-                        </div>
-                    </div>
-
-                    <div id="containmentZonesListContainer">
-                        <!-- Populated dynamically -->
-                    </div>
-                </section>
-
-                <!-- =========================================================
-                     VIEW 5: VACCINATION (RING IMMUNIZATION & COLD CHAIN)
-                     ========================================================= -->
-                <section class="view-section" id="view-vaccination">
-                    <div class="page-heading-area">
-                        <div class="page-heading-info">
-                            <h1>Ring Vaccination Campaigns & Cold-Chain Logistics</h1>
-                            <p>Track field inoculation drives, cold storage telemetry (2°C - 8°C), and target population milestones.</p>
-                        </div>
-                        <div class="page-heading-actions">
-                            <button class="btn btn-primary btn-sm" onclick="App.openVaccineRequisitionModal()">+ New Vaccine Batch Requisition</button>
-                        </div>
-                    </div>
-
-                    <div id="vaccinationProgramsContainer">
-                        <!-- Populated dynamically -->
-                    </div>
-                </section>
-
-                <!-- =========================================================
-                     VIEW 6: RESOURCES (INVENTORY & VET PERSONNEL)
-                     ========================================================= -->
-                <section class="view-section" id="view-resources">
-                    <div class="page-heading-area">
-                        <div class="page-heading-info">
-                            <h1>State Veterinary Resources & Logistics Inventory</h1>
-                            <p>Real-time depot stock of vaccines, RT-PCR kits, mobile diagnostic units, and veterinary officers roster.</p>
-                        </div>
-                    </div>
-
-                    <div id="resourcesGridContainer">
-                        <!-- Populated dynamically -->
-                    </div>
-                </section>
-
-                <!-- =========================================================
-                     VIEW 7: REPORTS (OFFICIAL EPIDEMIOLOGICAL BULLETINS)
-                     ========================================================= -->
-                <section class="view-section" id="view-reports">
-                    <div class="page-heading-area">
-                        <div class="page-heading-info">
-                            <h1>Epidemiological Bulletins & Gazetted Reports</h1>
-                            <p>Generate, review, and download official weekly disease surveillance bulletins and district audit reports.</p>
-                        </div>
-                        <div class="page-heading-actions">
-                            <button class="btn btn-primary btn-sm" onclick="App.openGenerateReportModal()">+ Generate Custom Report</button>
-                        </div>
-                    </div>
-
-                    <div id="reportsLibraryContainer">
-                        <!-- Populated dynamically -->
-                    </div>
-                </section>
-
-                <!-- =========================================================
-                     VIEW 8: ALERTS (EARLY WARNING BROADCAST CENTER)
-                     ========================================================= -->
-                <section class="view-section" id="view-alerts">
-                    <div class="page-heading-area">
-                        <div class="page-heading-info">
-                            <h1>Government Early Warning & Advisory Broadcast</h1>
-                            <p>Executive orders, bilingual statutory advisories under Prevention & Control of Infectious Diseases Act 2009.</p>
-                        </div>
-                        <div class="page-heading-actions">
-                            <button class="btn btn-primary btn-sm" onclick="App.openAdvisoryModal()">+ Publish New Advisory</button>
-                        </div>
-                    </div>
-
-                    <div id="alertsBroadcastContainer">
-                        <!-- Populated dynamically -->
-                    </div>
-                </section>
-
-                <!-- =========================================================
-                     VIEW 9: DATA SYNC (NADRS II / LIMS TELEMETRY)
-                     ========================================================= -->
-                <section class="view-section" id="view-data-sync">
-                    <div class="page-heading-area">
-                        <div class="page-heading-info">
-                            <h1>Inter-Agency Data Synchronization & Gateway Health</h1>
-                            <p>Telemetry integration with National Animal Disease Referral System (NADRS II), INAPH, and State Diagnostic Labs.</p>
-                        </div>
-                    </div>
-
-                    <div id="dataSyncStatusContainer">
-                        <!-- Populated dynamically -->
-                    </div>
-                </section>
-
-            </main>
-        </div>
-    </div>
-
-    <!-- =====================================================================
-         MODAL 1: OUTBREAK INVESTIGATION DOSSIER
-         ===================================================================== -->
-    <div class="modal-overlay" id="outbreakDossierModal" role="dialog" aria-modal="true" aria-labelledby="modalOutbreakTitle">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <div>
-                    <div class="modal-title" id="modalOutbreakTitle">Epidemiological Outbreak Investigation Dossier</div>
-                    <div style="font-size:11px; color:var(--text-tertiary);" id="modalOutbreakLocation">Tamil Nadu > Coimbatore District</div>
+                    {toast && <div className="toast-container"><div className="toast"><span>✓</span> <span>{toast}</span></div></div>}
                 </div>
-                <button class="modal-close-btn" data-modal-close aria-label="Close dialog">✕</button>
-            </div>
-            <div class="modal-body">
-                <div style="display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #e2e8f0; border-radius:6px; padding:12px;">
-                    <div>
-                        <div style="font-size:11px; color:var(--text-tertiary);">Outbreak Identifier</div>
-                        <div style="font-family:var(--font-mono); font-size:16px; font-weight:700; color:#0369a1;" id="modalOutbreakId">OB-021</div>
-                    </div>
-                    <div>
-                        <div style="font-size:11px; color:var(--text-tertiary);">Infectious Disease</div>
-                        <div style="font-size:15px; font-weight:700; color:var(--risk-critical);" id="modalOutbreakDisease">Lumpy Skin Disease</div>
-                    </div>
-                    <span class="badge badge-critical" id="modalOutbreakRiskBadge">HIGH RISK</span>
-                </div>
+            );
+        }
 
-                <div class="popup-grid">
-                    <div class="popup-grid-item">
-                        <div class="popup-item-label">Confirmed Clinical Cases</div>
-                        <div class="popup-item-val" id="modalOutbreakCases" style="color:var(--risk-critical);">23</div>
-                    </div>
-                    <div class="popup-grid-item">
-                        <div class="popup-item-label">Suspected Cases</div>
-                        <div class="popup-item-val" id="modalOutbreakSuspected" style="color:var(--risk-attention);">11</div>
-                    </div>
-                    <div class="popup-grid-item">
-                        <div class="popup-item-label">Animals Under Observation</div>
-                        <div class="popup-item-val" id="modalOutbreakAffected">421 Heads</div>
-                    </div>
-                    <div class="popup-grid-item">
-                        <div class="popup-item-label">Containment Perimeter</div>
-                        <div class="popup-item-val" id="modalOutbreakContainment">5 km Radius</div>
-                    </div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Nodal Veterinary Officer in Charge</label>
-                    <div style="font-size:13px; font-weight:600; color:var(--text-primary);" id="modalOutbreakVetOfficer">Dr. K. Senthilvel, DVO</div>
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Epidemiological Clinical Summary</label>
-                    <div style="font-size:12px; line-height:1.4; color:var(--text-secondary); background:#fafaf9; border:1px solid #e7e5e4; padding:10px; border-radius:6px;">
-                        Acute fever (>104°F) accompanied by nodular cutaneous lesions (2-5cm diameter) on neck, trunk, and udder of Holstein Friesian milch cows. Vector fly activity elevated due to unseasonal showers. 5km ring vaccination initiated with homologous Goat Pox vaccine.
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-modal-close>Close Dossier</button>
-                <button class="btn btn-primary" onclick="App.openVaccineRequisitionModal(); document.getElementById('outbreakDossierModal').classList.remove('active');">
-                    Allocate Ring Vaccines →
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================================
-         MODAL 2: CREATE STATUTORY GOVERNMENT ADVISORY
-         ===================================================================== -->
-    <div class="modal-overlay" id="createAdvisoryModal" role="dialog" aria-modal="true" aria-labelledby="modalAdvisoryTitle">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <div class="modal-title" id="modalAdvisoryTitle">Publish Official Disease Control Advisory</div>
-                <button class="modal-close-btn" data-modal-close aria-label="Close dialog">✕</button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label class="form-label">Advisory Urgency Level</label>
-                    <select class="form-select" id="advUrgencySelect">
-                        <option value="CRITICAL">🔴 CRITICAL — Immediate Shandy Ban & Quarantine Order</option>
-                        <option value="HIGH">🟠 HIGH — Ring Vaccination & Bio-Security Protocol</option>
-                        <option value="WARNING">🟡 WARNING — Vector Control & Vigilance Notice</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Advisory Subject / Title</label>
-                    <input type="text" class="form-input" id="advTitleInput" value="Mandatory Biosecurity & Cattle Movement Restrictions in Western Districts">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Target Jurisdictions</label>
-                    <input type="text" class="form-input" value="Coimbatore, Erode, Tiruppur, Salem, Madurai">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Statutory Text (English)</label>
-                    <textarea class="form-textarea" rows="3">In exercise of powers under Section 6 of The Prevention and Control of Infectious and Contagious Diseases in Animals Act, 2009, all livestock transport and weekly markets within 10km of active clusters are restricted.</textarea>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">அதிகாரப்பூர்வ ஆணை (Tamil Translation)</label>
-                    <textarea class="form-textarea" rows="2">கால்நடை தொற்றுநோய் தடுப்புச் சட்டம் 2009-ன் கீழ், நோய் பாதிப்பு மண்டலங்களில் கால்நடை போக்குவரத்து மற்றும் வாராந்திர சந்தைகள் உடனடியாக தடை செய்யப்படுகின்றன.</textarea>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-modal-close>Cancel</button>
-                <button class="btn btn-primary" onclick="App.submitOfficialAdvisory()">
-                    Broadcast to District Control Rooms
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================================
-         MODAL 3: VACCINE REQUISITION & COLD CHAIN DISPATCH
-         ===================================================================== -->
-    <div class="modal-overlay" id="vaccineRequisitionModal" role="dialog" aria-modal="true" aria-labelledby="modalReqTitle">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <div class="modal-title" id="modalReqTitle">Cold-Chain Vaccine Stock Requisition & Dispatch</div>
-                <button class="modal-close-btn" data-modal-close aria-label="Close dialog">✕</button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label class="form-label">Target Veterinary Dispensary / Depot</label>
-                    <input type="text" class="form-input" id="reqDepotName" value="Pollachi Central Veterinary Dispensary">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Vaccine Type & Batch</label>
-                    <select class="form-select" id="reqVaccineType">
-                        <option>LSD Goat Pox Strain (100-dose vials) — Batch GPV-882</option>
-                        <option>FMD Polyvalent Inactivated Oil Adjuvant — Batch FMD-9041</option>
-                        <option>Anthrax Spore Vaccine — Batch ANX-310</option>
-                        <option>PPR Sungri 96 Vaccine — Batch PPR-774</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Required Doses</label>
-                    <input type="number" class="form-input" id="reqDoseQuantity" value="450">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Cold-Chain Vehicle Carrier</label>
-                    <select class="form-select">
-                        <option>Refrigerated Van TN-38-G-4012 (Current Temp: 3.8°C)</option>
-                        <option>Refrigerated Van TN-38-G-4015 (Current Temp: 4.1°C)</option>
-                    </select>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-modal-close>Cancel</button>
-                <button class="btn btn-primary" onclick="App.submitVaccineRequisition()">
-                    Approve & Dispatch Cold Chain Supply
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- =====================================================================
-         MODAL 4: GENERATE OFFICIAL EPIDEMIOLOGICAL BULLETIN
-         ===================================================================== -->
-    <div class="modal-overlay" id="generateReportModal" role="dialog" aria-modal="true" aria-labelledby="modalRepTitle">
-        <div class="modal-dialog">
-            <div class="modal-header">
-                <div class="modal-title" id="modalRepTitle">Generate Government Disease Surveillance Bulletin</div>
-                <button class="modal-close-btn" data-modal-close aria-label="Close dialog">✕</button>
-            </div>
-            <div class="modal-body">
-                <div class="form-group">
-                    <label class="form-label">Report Period</label>
-                    <select class="form-select">
-                        <option>Current Epidemiological Week (Week 34 - Aug 2026)</option>
-                        <option>Monthly Surveillance Summary (August 2026)</option>
-                        <option>Custom Date Range</option>
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Included Districts</label>
-                    <input type="text" class="form-input" value="All Western & Central Districts (Coimbatore, Erode, Salem, Tiruppur, Madurai)">
-                </div>
-                <div class="form-group">
-                    <label class="form-label">Analytics Modules to Include</label>
-                    <div style="display:flex; flex-direction:column; gap:6px; font-size:12px;">
-                        <label><input type="checkbox" checked style="accent-color:var(--gov-green);"> Active Outbreak GIS Mapping & Spot Density</label>
-                        <label><input type="checkbox" checked style="accent-color:var(--gov-green);"> 5km Ring Vaccination Progress vs Target</label>
-                        <label><input type="checkbox" checked style="accent-color:var(--gov-green);"> LIMS Laboratory RT-PCR & ELISA Confirmation Logs</label>
-                        <label><input type="checkbox" checked style="accent-color:var(--gov-green);"> Vaccine Cold-Chain Logistics & Safety Stock Levels</label>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" data-modal-close>Cancel</button>
-                <button class="btn btn-primary" onclick="App.downloadReportSimulation('PDF')">
-                    Generate & Download Official PDF
-                </button>
-            </div>
-        </div>
-    </div>
-
-    <!-- Toast Notification Container -->
-    <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-
-    <!-- Scripts (Loaded in dependency order) -->
-    <script src="js/mockData.js"></script>
-    <script src="js/mapComponent.js"></script>
-    <script src="js/chartComponent.js"></script>
-    <script src="js/app.js"></script>
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
 </body>
 </html>
