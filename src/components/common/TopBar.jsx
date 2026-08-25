@@ -47,7 +47,7 @@ export const TopBar = ({ onSearch, activePage, setActivePage }) => {
   const currentStatus = getStatusBadge(user?.availabilityStatus);
 
   return (
-    <header className="sticky top-0 z-40 bg-white text-slate-800 border-b border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,.06)]">
+    <header className="site-topbar sticky top-0 z-40 bg-white text-slate-800 border-b border-slate-200 shadow-[0_1px_3px_rgba(15,23,42,.06)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         {/* Left: Search & Global Triage */}
         <div className="flex-1 max-w-lg flex items-center gap-3">

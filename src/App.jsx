@@ -32,6 +32,7 @@ import { SettingsPage } from './pages/SettingsPage';
 function AppContent() {
   const { isAuthenticated } = useAuth();
   const [activePage, setActivePage] = useState('dashboard');
+  const [isEnteringWorkspace, setIsEnteringWorkspace] = useState(false);
   const [selectedCaseId, setSelectedCaseId] = useState('1023');
   const [selectedFarmerId, setSelectedFarmerId] = useState('farm-1');
   const [selectedAnimalId, setSelectedAnimalId] = useState('anim-1023');
@@ -70,8 +71,14 @@ function AppContent() {
     event.currentTarget.style.setProperty('--pointer-y', `${y}%`);
   };
 
-  if (!isAuthenticated) {
-    return <LoginPage onLoginSuccess={() => setActivePage('dashboard')} />;
+  const handleLoginSuccess = () => {
+    setActivePage('dashboard');
+    setIsEnteringWorkspace(true);
+    window.setTimeout(() => setIsEnteringWorkspace(false), 2200);
+  };
+
+  if (!isAuthenticated && !isEnteringWorkspace) {
+    return <LoginPage onLoginSuccess={handleLoginSuccess} />;
   }
 
   const renderMainContent = () => {
@@ -176,23 +183,27 @@ function AppContent() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f8faf9] font-sans antialiased text-slate-800 flex flex-col">
-      <OfflineSyncBar />
-      <TopBar activePage={activePage} setActivePage={setActivePage} />
+    <div className={`min-h-screen bg-[#f8faf9] font-sans antialiased text-slate-800 flex flex-col ${isEnteringWorkspace ? 'workspace-transition-active' : ''}`}>
+      {isEnteringWorkspace && <LoginPage isTransitioning onLoginSuccess={handleLoginSuccess} />}
 
-      <div className="flex-1 flex">
-        <Sidebar activePage={activePage} setActivePage={setActivePage} />
+      <div className="workspace-dashboard-shell">
+        <OfflineSyncBar />
+        <TopBar activePage={activePage} setActivePage={setActivePage} />
 
-        <main
-          className="interactive-workspace flex-1 p-4 sm:p-6 lg:p-9 max-w-[90rem] mx-auto w-full pb-20 lg:pb-12"
-          onPointerMove={handleWorkspacePointerMove}
-        >
-          <div className="page-motion-root min-w-0">{renderMainContent()}</div>
-        </main>
+        <div className="flex-1 flex">
+          <Sidebar activePage={activePage} setActivePage={setActivePage} />
+
+          <main
+            className="interactive-workspace flex-1 p-4 sm:p-6 lg:p-9 max-w-[90rem] mx-auto w-full pb-20 lg:pb-12"
+            onPointerMove={handleWorkspacePointerMove}
+          >
+            <div className="page-motion-root min-w-0" data-active-page={activePage}>{renderMainContent()}</div>
+          </main>
+        </div>
+
+        <MobileNavigation activePage={activePage} setActivePage={setActivePage} />
+        <ToastContainer />
       </div>
-
-      <MobileNavigation activePage={activePage} setActivePage={setActivePage} />
-      <ToastContainer />
     </div>
   );
 }

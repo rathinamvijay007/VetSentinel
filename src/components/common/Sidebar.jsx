@@ -92,7 +92,7 @@ export const Sidebar = ({ activePage, setActivePage }) => {
             <button
               key={item.id}
               onClick={() => setActivePage(item.id)}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all ${
+              className={`nav-item w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all ${
                 isActive
                   ? 'bg-emerald-50 text-emerald-900 font-bold shadow-sm border border-emerald-200'
                   : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'

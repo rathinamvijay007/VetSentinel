@@ -56,6 +56,11 @@ export const DashboardPage = ({ setActivePage, setSelectedCaseId }) => {
   const assignedCases = cases.filter((c) => c.status === 'ASSIGNED');
   const pendingCases = cases.filter((c) => c.status === 'ASSIGNED' || c.status === 'TRIAGE');
   const displayName = (user?.name || 'Dr. Arun').replace(/^(dr\.?\s+)/i, '');
+  const currentDate = new Intl.DateTimeFormat('en-IN', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(new Date());
   const currentHour = new Date().getHours();
   const greeting = currentHour < 12 ? 'Good morning' : currentHour < 18 ? 'Good afternoon' : 'Good evening';
 
@@ -64,7 +69,7 @@ export const DashboardPage = ({ setActivePage, setSelectedCaseId }) => {
       {/* Header Greeting */}
       <div className="bg-white rounded-2xl shadow-[0_1px_2px_rgba(16,24,20,.04)] border border-[#dfe7df] p-6 md:p-7 flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="max-w-2xl">
-          <p className="text-[11px] uppercase tracking-[0.16em] font-bold text-emerald-700 mb-2">Sunday, 24 August</p>
+          <p className="text-[11px] uppercase tracking-[0.16em] font-bold text-emerald-700 mb-2">{currentDate}</p>
           <h1 className="text-[2rem] leading-none font-[family-name:var(--font-display)] font-semibold text-[#17211b] tracking-tight">
             {greeting}, Dr. {displayName}.
           </h1>
